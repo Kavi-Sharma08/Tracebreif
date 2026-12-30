@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import { LandingPage } from '../features/landing/LandingPage';
 
 function PlaceholderPage({
   title,
@@ -32,15 +33,7 @@ function PlaceholderPage({
 export function AppRoutes() {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={
-          <PlaceholderPage
-            title="TraceBrief"
-            description="Nothing invented. Nothing dropped. Nothing silently assumed."
-          />
-        }
-      />
+      <Route path="/" element={<LandingPage />} />
       <Route
         path="/app"
         element={
