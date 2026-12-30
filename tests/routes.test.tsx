@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { AppRoutes } from '../src/app/routes';
 
 describe('AppRoutes', () => {
-  it('renders the landing placeholder at /', () => {
+  it('renders the landing page at /', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'TraceBrief' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Your client's words\./i,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('renders the workspace placeholder at /app', () => {
