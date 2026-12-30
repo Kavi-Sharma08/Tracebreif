@@ -9,10 +9,10 @@ function localApiDevPlugin(): Plugin {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(server.config.mode, process.cwd(), '');
-      if (env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY) {
+      if (env.GEMINI_API_KEY) {
         process.env.GEMINI_API_KEY = env.GEMINI_API_KEY;
       }
-      if (env.GEMINI_MODEL && !process.env.GEMINI_MODEL) {
+      if (env.GEMINI_MODEL) {
         process.env.GEMINI_MODEL = env.GEMINI_MODEL;
       }
 

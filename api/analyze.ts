@@ -4,7 +4,7 @@ import {
   type AnalyzeResponse,
 } from '../src/lib/schemas/analyze.ts';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 const SYSTEM_INSTRUCTION = `You are a strict requirement-extraction engine for TraceBrief.
 Your sole job is to extract requirement candidates that are EXPLICITLY stated in the client's message.
