@@ -18,13 +18,15 @@ describe('AppRoutes', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the workspace placeholder at /app', () => {
+  it('renders the workspace at /app', () => {
     render(
       <MemoryRouter initialEntries={['/app']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'Workspace' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: "Start with the client's words." }),
+    ).toBeInTheDocument();
   });
 
   it('renders the client answer placeholder at /answer', () => {
