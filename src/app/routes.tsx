@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { LandingPage } from '../features/landing/LandingPage';
+import { RequestWorkspacePage } from '../features/request/RequestWorkspacePage';
 
 function PlaceholderPage({
   title,
@@ -34,15 +35,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route
-        path="/app"
-        element={
-          <PlaceholderPage
-            title="Workspace"
-            description="Main TraceBrief workspace placeholder."
-          />
-        }
-      />
+      <Route path="/app" element={<RequestWorkspacePage />} />
       <Route
         path="/answer"
         element={
