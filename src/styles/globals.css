@@ -73,6 +73,7 @@
     font-family: var(--tb-font-sans);
     color: var(--tb-ink);
     background-color: var(--tb-surface);
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -107,7 +108,30 @@
   }
 }
 
+@keyframes tb-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.tb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tb-marquee 34s linear infinite;
+}
+
+.tb-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tb-marquee-track {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
