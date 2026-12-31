@@ -1,4 +1,4 @@
-import type { RequirementStatus } from '../../types';
+import type { RequirementSource, RequirementStatus } from '../../types';
 
 export type ScopeEngineChapter =
   | 'request'
@@ -11,6 +11,8 @@ export interface ScopeNodeItem {
   id: string;
   label: string;
   status: RequirementStatus;
+  excluded?: boolean;
+  source?: RequirementSource;
   meaning: string;
   evidence?: string;
   position: [number, number, number];

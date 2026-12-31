@@ -187,10 +187,12 @@ export function ScopeEngine({
                   aria-hidden="true"
                   className={cn(
                     'h-1.5 w-1.5 rounded-full',
-                    STATUS_DOT[node.status],
+                    node.excluded ? 'bg-ink-subtle' : STATUS_DOT[node.status],
                   )}
                 />
-                {node.label}
+                <span className={node.excluded ? 'line-through opacity-75' : ''}>
+                  {node.label}
+                </span>
               </button>
             );
           })}
@@ -199,15 +201,22 @@ export function ScopeEngine({
         {selectedNode && (
           <div className="mt-3 flex flex-col justify-between gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-center">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={cn(
                     'rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider',
-                    STATUS_BADGE[selectedNode.status],
+                    selectedNode.excluded
+                      ? 'border-white/25 bg-white/5 text-surface/70'
+                      : STATUS_BADGE[selectedNode.status],
                   )}
                 >
-                  {selectedNode.status}
+                  {selectedNode.excluded ? 'Excluded' : selectedNode.status}
                 </span>
+                {selectedNode.source && (
+                  <span className="rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-surface/70">
+                    Source: {selectedNode.source}
+                  </span>
+                )}
                 <span className="text-sm font-medium text-surface">
                   {selectedNode.label}
                 </span>

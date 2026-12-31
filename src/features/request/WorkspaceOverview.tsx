@@ -53,12 +53,14 @@ export function WorkspaceOverview({
     .slice(0, 5);
 
   const scopeNodes: ScopeNodeItem[] = useMemo(() => {
-    return project.points.slice(0, 6).map((point, index) => {
-      const angle = (index / Math.max(1, Math.min(project.points.length, 6))) * Math.PI * 2;
+    return project.points.map((point, index) => {
+      const angle = (index / Math.max(1, project.points.length)) * Math.PI * 2;
       return {
         id: point.id,
         label: point.decision,
         status: point.status,
+        excluded: point.tags.includes('Excluded'),
+        source: point.source,
         meaning: point.reason,
         evidence: point.quote ? `"${point.quote}"` : 'App clarification',
         position: [

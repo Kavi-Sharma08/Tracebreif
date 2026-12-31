@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Html, Line } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -109,6 +109,28 @@ function BlueprintCore({
         <boxGeometry args={[1.02, 0.035, 0.01]} />
         <meshStandardMaterial color="#faf8f5" opacity={0.35} transparent />
       </mesh>
+
+      {/* Architectural grid & technical crosshairs */}
+      <Line
+        points={[
+          [-0.95, 0, targetSpread + 0.015],
+          [0.95, 0, targetSpread + 0.015],
+        ]}
+        color="#2dd4bf"
+        lineWidth={0.5}
+        transparent
+        opacity={0.22}
+      />
+      <Line
+        points={[
+          [0, -0.68, targetSpread + 0.015],
+          [0, 0.68, targetSpread + 0.015],
+        ]}
+        color="#2dd4bf"
+        lineWidth={0.5}
+        transparent
+        opacity={0.22}
+      />
     </group>
   );
 }
@@ -134,7 +156,7 @@ function DecisionNode({
     () => getChapterNodePosition(node, index, chapter),
     [node, index, chapter],
   );
-  const color = STATUS_COLOR[node.status];
+  const color = node.excluded ? '#64748b' : STATUS_COLOR[node.status];
   const isMissing = node.status === 'Missing';
 
   useFrame((state, delta) => {
@@ -233,7 +255,7 @@ function DecisionNode({
 }
 
 function AmbientParticles({ count }: { count: number }) {
-  const points = useMemo(() => {
+  const geometry = useMemo(() => {
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
@@ -242,14 +264,19 @@ function AmbientParticles({ count }: { count: number }) {
       arr[i * 3 + 1] = ((i % 7) - 3) * 0.38;
       arr[i * 3 + 2] = Math.sin(angle) * radius * 0.6;
     }
-    return arr;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    return geo;
   }, [count]);
 
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
   return (
-    <points>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[points, 3]} />
-      </bufferGeometry>
+    <points geometry={geometry}>
       <pointsMaterial
         color="#2dd4bf"
         size={0.03}
@@ -336,6 +363,15 @@ export function ScopeEngineCanvas({
   reducedMotion,
   onContextLost,
 }: ScopeEngineCanvasProps) {
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+      document.body.style.cursor = 'auto';
+    };
+  }, []);
+
   return (
     <Canvas
       dpr={isMobile ? [1, 1.25] : [1, 1.5]}
@@ -343,14 +379,14 @@ export function ScopeEngineCanvas({
       frameloop={isVisible && !reducedMotion ? 'always' : 'demand'}
       gl={{ antialias: !isMobile, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
-        gl.domElement.addEventListener(
-          'webglcontextlost',
-          (event) => {
-            event.preventDefault();
-            onContextLost();
-          },
-          false,
-        );
+        const handleLost = (event: Event) => {
+          event.preventDefault();
+          onContextLost();
+        };
+        gl.domElement.addEventListener('webglcontextlost', handleLost, false);
+        cleanupRef.current = () => {
+          gl.domElement.removeEventListener('webglcontextlost', handleLost, false);
+        };
       }}
       aria-hidden="true"
     >
