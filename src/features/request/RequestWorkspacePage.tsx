@@ -2,23 +2,28 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
-import type { ExtractedCandidate } from '../../lib/schemas/analyze';
+import type { Project } from '../../types';
+import { ReviewWorkspace } from '../review/components/ReviewWorkspace';
+import { buildReviewProject } from '../review/lib/buildReviewPoints';
+import {
+  clearReviewProject,
+  loadReviewProject,
+  saveReviewProject,
+} from '../review/lib/persistence';
 import { analyzeClientRequest } from './api';
-import { ExtractionResultsPanel } from './ExtractionResultsPanel';
 import { RequestInputPanel } from './RequestInputPanel';
 import { validateRequestInput } from './validation';
 
-interface ExtractionState {
-  projectType: string;
-  candidates: ExtractedCandidate[];
-}
-
 export function RequestWorkspacePage() {
-  const [originalRequest, setOriginalRequest] = useState('');
+  const [reviewProject, setReviewProject] = useState<Project | null>(() =>
+    loadReviewProject(),
+  );
+  const [originalRequest, setOriginalRequest] = useState<string>(
+    () => loadReviewProject()?.request ?? '',
+  );
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [extraction, setExtraction] = useState<ExtractionState | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const detectedContactsCount = useMemo(() => {
@@ -43,7 +48,8 @@ export function RequestWorkspacePage() {
     setOriginalRequest('');
     setValidationError(null);
     setApiError(null);
-    setExtraction(null);
+    setReviewProject(null);
+    clearReviewProject();
   };
 
   const handleSubmit = async () => {
@@ -79,16 +85,29 @@ export function RequestWorkspacePage() {
       return;
     }
 
-    setExtraction({
-      projectType: result.projectType,
-      candidates: result.candidates,
-    });
+    const project = buildReviewProject(
+      originalRequest,
+      result.projectType,
+      result.candidates,
+    );
+    saveReviewProject(project);
+    setReviewProject(project);
+  };
+
+  const handleUpdateProject = (nextProject: Project) => {
+    setReviewProject(nextProject);
+    saveReviewProject(nextProject);
+  };
+
+  const handleStartNewRequest = () => {
+    clearReviewProject();
+    setReviewProject(null);
   };
 
   return (
     <div className="min-h-dvh bg-surface text-ink">
       <header className="border-b border-border bg-midnight text-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
           <div className="flex items-center gap-3">
             <Link
               to="/"
@@ -107,7 +126,9 @@ export function RequestWorkspacePage() {
             <span aria-hidden="true" className="text-white/25">
               /
             </span>
-            <span className="font-mono text-xs text-surface/70">Workspace</span>
+            <span className="font-mono text-xs text-surface/70">
+              {reviewProject ? 'Evidence Review' : 'Workspace'}
+            </span>
           </div>
 
           <Link
@@ -120,23 +141,26 @@ export function RequestWorkspacePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-6 py-10 sm:py-14">
-        <RequestInputPanel
-          value={originalRequest}
-          onChange={handleChange}
-          onClear={handleClear}
-          onSubmit={handleSubmit}
-          isLoading={isLoading}
-          validationError={validationError}
-          apiError={apiError}
-          detectedContactsCount={detectedContactsCount}
-        />
-
-        {extraction && (
-          <ExtractionResultsPanel
-            projectType={extraction.projectType}
-            candidates={extraction.candidates}
+      <main className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
+        {reviewProject ? (
+          <ReviewWorkspace
+            project={reviewProject}
+            onUpdateProject={handleUpdateProject}
+            onStartNewRequest={handleStartNewRequest}
           />
+        ) : (
+          <div className="mx-auto max-w-4xl">
+            <RequestInputPanel
+              value={originalRequest}
+              onChange={handleChange}
+              onClear={handleClear}
+              onSubmit={handleSubmit}
+              isLoading={isLoading}
+              validationError={validationError}
+              apiError={apiError}
+              detectedContactsCount={detectedContactsCount}
+            />
+          </div>
         )}
       </main>
     </div>
