@@ -1,8 +1,21 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileCheck2, FileText } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
+import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
+import { ProjectBrief } from '../brief/components/ProjectBrief';
+import {
+  buildProjectBrief,
+  isBriefOutdated,
+  regenerateProjectBrief,
+} from '../brief/lib/buildProjectBrief';
+import {
+  clearProjectBrief,
+  loadProjectBrief,
+  saveProjectBrief,
+} from '../brief/lib/persistence';
+import type { ProjectBriefData } from '../brief/types';
 import { ReviewWorkspace } from '../review/components/ReviewWorkspace';
 import { buildReviewProject } from '../review/lib/buildReviewPoints';
 import {
@@ -14,10 +27,16 @@ import { analyzeClientRequest } from './api';
 import { RequestInputPanel } from './RequestInputPanel';
 import { validateRequestInput } from './validation';
 
+type WorkspaceView = 'review' | 'brief';
+
 export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
     loadReviewProject(),
   );
+  const [briefData, setBriefData] = useState<ProjectBriefData | null>(() =>
+    loadProjectBrief(),
+  );
+  const [activeView, setActiveView] = useState<WorkspaceView>('review');
   const [originalRequest, setOriginalRequest] = useState<string>(
     () => loadReviewProject()?.request ?? '',
   );
@@ -49,7 +68,10 @@ export function RequestWorkspacePage() {
     setValidationError(null);
     setApiError(null);
     setReviewProject(null);
+    setBriefData(null);
+    setActiveView('review');
     clearReviewProject();
+    clearProjectBrief();
   };
 
   const handleSubmit = async () => {
@@ -91,7 +113,10 @@ export function RequestWorkspacePage() {
       result.candidates,
     );
     saveReviewProject(project);
+    clearProjectBrief();
+    setBriefData(null);
     setReviewProject(project);
+    setActiveView('review');
   };
 
   const handleUpdateProject = (nextProject: Project) => {
@@ -101,7 +126,34 @@ export function RequestWorkspacePage() {
 
   const handleStartNewRequest = () => {
     clearReviewProject();
+    clearProjectBrief();
     setReviewProject(null);
+    setBriefData(null);
+    setActiveView('review');
+  };
+
+  const handleOpenBrief = () => {
+    if (!reviewProject) return;
+    if (!briefData) {
+      const generated = buildProjectBrief(reviewProject);
+      saveProjectBrief(generated);
+      setBriefData(generated);
+    }
+    setActiveView('brief');
+  };
+
+  const handleUpdateBrief = (nextBrief: ProjectBriefData) => {
+    setBriefData(nextBrief);
+    saveProjectBrief(nextBrief);
+  };
+
+  const handleRegenerateBrief = () => {
+    if (!reviewProject) return;
+    const nextBrief = briefData
+      ? regenerateProjectBrief(briefData, reviewProject)
+      : buildProjectBrief(reviewProject);
+    saveProjectBrief(nextBrief);
+    setBriefData(nextBrief);
   };
 
   return (
@@ -127,7 +179,11 @@ export function RequestWorkspacePage() {
               /
             </span>
             <span className="font-mono text-xs text-surface/70">
-              {reviewProject ? 'Evidence Review' : 'Workspace'}
+              {!reviewProject
+                ? 'Workspace'
+                : activeView === 'brief'
+                  ? 'Project Brief'
+                  : 'Evidence Review'}
             </span>
           </div>
 
@@ -139,16 +195,43 @@ export function RequestWorkspacePage() {
             Back to overview
           </Link>
         </div>
+
+        {reviewProject && (
+          <div className="border-t border-white/10 bg-navy/80">
+            <div className="mx-auto flex max-w-6xl items-center gap-2 px-6 py-2">
+              <button
+                type="button"
+                onClick={() => setActiveView('review')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  activeView === 'review'
+                    ? 'bg-accent text-white'
+                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                )}
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                Evidence Review
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenBrief}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  activeView === 'brief'
+                    ? 'bg-accent text-white'
+                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                )}
+              >
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Project Brief
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
-        {reviewProject ? (
-          <ReviewWorkspace
-            project={reviewProject}
-            onUpdateProject={handleUpdateProject}
-            onStartNewRequest={handleStartNewRequest}
-          />
-        ) : (
+        {!reviewProject ? (
           <div className="mx-auto max-w-4xl">
             <RequestInputPanel
               value={originalRequest}
@@ -161,6 +244,21 @@ export function RequestWorkspacePage() {
               detectedContactsCount={detectedContactsCount}
             />
           </div>
+        ) : activeView === 'brief' && briefData ? (
+          <ProjectBrief
+            project={reviewProject}
+            brief={briefData}
+            isOutdated={isBriefOutdated(briefData, reviewProject)}
+            onUpdateBrief={handleUpdateBrief}
+            onRegenerateBrief={handleRegenerateBrief}
+            onBackToReview={() => setActiveView('review')}
+          />
+        ) : (
+          <ReviewWorkspace
+            project={reviewProject}
+            onUpdateProject={handleUpdateProject}
+            onStartNewRequest={handleStartNewRequest}
+          />
         )}
       </main>
     </div>
