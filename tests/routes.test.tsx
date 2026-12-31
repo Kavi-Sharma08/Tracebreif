@@ -29,13 +29,17 @@ describe('AppRoutes', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the client answer placeholder at /answer', () => {
+  it('renders the client answer page at /answer', () => {
     render(
       <MemoryRouter initialEntries={['/answer']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'Client Answer' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /We couldn't load these questions/i,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('renders a not-found placeholder for unknown routes', () => {
