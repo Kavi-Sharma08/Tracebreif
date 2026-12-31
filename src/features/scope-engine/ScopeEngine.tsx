@@ -77,7 +77,9 @@ export function ScopeEngine({
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
     const mobileQuery = window.matchMedia('(max-width: 767px)');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
