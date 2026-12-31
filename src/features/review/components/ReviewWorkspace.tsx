@@ -17,6 +17,7 @@ type FilterTab = 'All' | RequirementStatus;
 
 interface ReviewWorkspaceProps {
   project: Project;
+  focusedPointId?: string | null;
   onUpdateProject: (nextProject: Project) => void;
   onStartNewRequest: () => void;
 }
@@ -38,13 +39,21 @@ const REQUIREMENT_TYPES: ReadonlyArray<RequirementType> = [
 
 export function ReviewWorkspace({
   project,
+  focusedPointId,
   onUpdateProject,
   onStartNewRequest,
 }: ReviewWorkspaceProps) {
   const [selectedId, setSelectedId] = useState<string | null>(
-    () => project.points.find((p) => p.status !== 'Missing')?.id ?? null,
+    () =>
+      focusedPointId ??
+      project.points.find((p) => p.status !== 'Missing')?.id ??
+      null,
   );
-  const [activeTab, setActiveTab] = useState<FilterTab>('All');
+  const [activeTab, setActiveTab] = useState<FilterTab>(() => {
+    if (!focusedPointId) return 'All';
+    const target = project.points.find((p) => p.id === focusedPointId);
+    return target?.status === 'Missing' ? 'Missing' : 'All';
+  });
   const [showAddForm, setShowAddForm] = useState(false);
   const [newType, setNewType] = useState<RequirementType>('feature');
   const [newDecision, setNewDecision] = useState('');

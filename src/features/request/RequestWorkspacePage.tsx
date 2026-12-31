@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileCheck2, FileText } from 'lucide-react';
+import { ArrowLeft, FileCheck2, FileText, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
@@ -16,6 +16,7 @@ import {
   saveProjectBrief,
 } from '../brief/lib/persistence';
 import type { ProjectBriefData } from '../brief/types';
+import { EvidenceLedger } from '../evidence-ledger/components/EvidenceLedger';
 import { ReviewWorkspace } from '../review/components/ReviewWorkspace';
 import { buildReviewProject } from '../review/lib/buildReviewPoints';
 import {
@@ -27,7 +28,7 @@ import { analyzeClientRequest } from './api';
 import { RequestInputPanel } from './RequestInputPanel';
 import { validateRequestInput } from './validation';
 
-type WorkspaceView = 'review' | 'brief';
+type WorkspaceView = 'review' | 'brief' | 'ledger';
 
 export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
@@ -37,6 +38,7 @@ export function RequestWorkspacePage() {
     loadProjectBrief(),
   );
   const [activeView, setActiveView] = useState<WorkspaceView>('review');
+  const [focusedPointId, setFocusedPointId] = useState<string | null>(null);
   const [originalRequest, setOriginalRequest] = useState<string>(
     () => loadReviewProject()?.request ?? '',
   );
@@ -156,6 +158,11 @@ export function RequestWorkspacePage() {
     setBriefData(nextBrief);
   };
 
+  const handleInspectInReview = (pointId: string) => {
+    setFocusedPointId(pointId);
+    setActiveView('review');
+  };
+
   return (
     <div className="min-h-dvh bg-surface text-ink">
       <header className="border-b border-border bg-midnight text-surface">
@@ -183,7 +190,9 @@ export function RequestWorkspacePage() {
                 ? 'Workspace'
                 : activeView === 'brief'
                   ? 'Project Brief'
-                  : 'Evidence Review'}
+                  : activeView === 'ledger'
+                    ? 'Evidence Ledger'
+                    : 'Evidence Review'}
             </span>
           </div>
 
@@ -198,7 +207,7 @@ export function RequestWorkspacePage() {
 
         {reviewProject && (
           <div className="border-t border-white/10 bg-navy/80">
-            <div className="mx-auto flex max-w-6xl items-center gap-2 px-6 py-2">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-2">
               <button
                 type="button"
                 onClick={() => setActiveView('review')}
@@ -224,6 +233,19 @@ export function RequestWorkspacePage() {
               >
                 <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Project Brief
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('ledger')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  activeView === 'ledger'
+                    ? 'bg-accent text-white'
+                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                )}
+              >
+                <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                Evidence Ledger
               </button>
             </div>
           </div>
@@ -253,9 +275,18 @@ export function RequestWorkspacePage() {
             onRegenerateBrief={handleRegenerateBrief}
             onBackToReview={() => setActiveView('review')}
           />
+        ) : activeView === 'ledger' ? (
+          <EvidenceLedger
+            project={reviewProject}
+            brief={briefData}
+            onInspectInReview={handleInspectInReview}
+            onStartNewRequest={handleStartNewRequest}
+          />
         ) : (
           <ReviewWorkspace
+            key={focusedPointId ?? 'default'}
             project={reviewProject}
+            focusedPointId={focusedPointId}
             onUpdateProject={handleUpdateProject}
             onStartNewRequest={handleStartNewRequest}
           />
