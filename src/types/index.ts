@@ -9,7 +9,13 @@ export type RequirementStatus = 'Confirmed' | 'Unclear' | 'Missing';
 
 export type RequirementTag = 'Tentative' | 'Excluded';
 
-export type RequirementSource = 'ai' | 'manual' | 'client';
+export type RequirementSource = 'request' | 'developer' | 'client';
+
+export interface OriginalCandidateSnapshot {
+  type: RequirementType;
+  decision: string;
+  quote: string;
+}
 
 export interface RequirementPoint {
   id: string;
@@ -22,6 +28,12 @@ export interface RequirementPoint {
   tags: RequirementTag[];
   reason: string;
   source: RequirementSource;
+  evidenceValid?: boolean;
+  suggestedStatus?: RequirementStatus;
+  suggestedTags?: RequirementTag[];
+  isOverride?: boolean;
+  originalCandidate?: OriginalCandidateSnapshot;
+  whyItMatters?: string;
 }
 
 export interface Question {
@@ -43,6 +55,7 @@ export interface ProjectEdits {
 }
 
 export interface Project {
+  projectType?: string;
   request: string;
   points: RequirementPoint[];
   questions: Question[];
