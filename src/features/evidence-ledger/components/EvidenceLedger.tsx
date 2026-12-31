@@ -7,6 +7,7 @@ import { buildEvidenceLedger } from '../lib/buildEvidenceLedger';
 import type { ProvenanceSourceCategory } from '../types';
 import { EvidenceLedgerItem } from './EvidenceLedgerItem';
 import { EvidenceLedgerSummary } from './EvidenceLedgerSummary';
+import { ProvenanceMap } from './ProvenanceMap';
 import { UnusedEvidencePanel } from './UnusedEvidencePanel';
 
 type SourceFilter = 'all' | ProvenanceSourceCategory;
@@ -90,6 +91,12 @@ export function EvidenceLedger({
       </div>
 
       <EvidenceLedgerSummary summary={ledger.summary} />
+
+      <ProvenanceMap
+        entries={ledger.entries}
+        onSelectEntry={setSelectedEntryId}
+        onInspectInReview={onInspectInReview}
+      />
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">

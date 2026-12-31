@@ -117,9 +117,20 @@ export function ClientAnswerPage() {
         ) : (
           <div className="space-y-6">
             <section className="rounded-lg border border-border bg-surface-elevated p-6 sm:p-7">
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-                Project Questions
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+                  Project Questions
+                </p>
+                <span className="font-mono text-xs text-ink-subtle">
+                  {
+                    decoded.payload.questions.filter((q) => {
+                      const ans = answers[q.id];
+                      return ans && ans.kind !== 'empty' && ans.value.trim().length > 0;
+                    }).length
+                  }{' '}
+                  / {decoded.payload.questions.length} answered
+                </span>
+              </div>
               <h1 className="mt-1.5 font-display text-3xl font-normal text-ink sm:text-4xl">
                 {decoded.payload.projectTitle}
               </h1>

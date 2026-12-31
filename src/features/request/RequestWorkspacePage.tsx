@@ -1,6 +1,6 @@
 import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, FileCheck2, FileText, HelpCircle, Link2, Shield } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileCheck2, FileText, HelpCircle, LayoutDashboard, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
@@ -72,7 +72,19 @@ const AnswerLinkWorkspace = lazy(() =>
   })),
 );
 
-type WorkspaceView = 'review' | 'brief' | 'ledger' | 'questions' | 'answer-link';
+const WorkspaceOverview = lazy(() =>
+  import('./WorkspaceOverview').then((m) => ({
+    default: m.WorkspaceOverview,
+  })),
+);
+
+type WorkspaceView =
+  | 'overview'
+  | 'review'
+  | 'brief'
+  | 'ledger'
+  | 'questions'
+  | 'answer-link';
 
 export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
@@ -372,15 +384,17 @@ export function RequestWorkspacePage() {
             <span className="font-mono text-xs text-surface/70">
               {!reviewProject
                 ? 'Workspace'
-                : activeView === 'brief'
-                  ? 'Project Brief'
-                  : activeView === 'ledger'
-                    ? 'Evidence Ledger'
-                    : activeView === 'questions'
-                      ? 'Five Questions'
-                      : activeView === 'answer-link'
-                        ? 'Client Link'
-                        : 'Evidence Review'}
+                : activeView === 'overview'
+                  ? 'Overview'
+                  : activeView === 'brief'
+                    ? 'Project Brief'
+                    : activeView === 'ledger'
+                      ? 'Evidence Ledger'
+                      : activeView === 'questions'
+                        ? 'Five Questions'
+                        : activeView === 'answer-link'
+                          ? 'Client Link'
+                          : 'Evidence Review'}
             </span>
           </div>
 
@@ -396,6 +410,19 @@ export function RequestWorkspacePage() {
         {reviewProject && (
           <div className="border-t border-white/10 bg-navy/80">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-2">
+              <button
+                type="button"
+                onClick={() => setActiveView('overview')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  activeView === 'overview'
+                    ? 'bg-accent text-white'
+                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                )}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                Overview
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveView('review')}
@@ -499,6 +526,19 @@ export function RequestWorkspacePage() {
               detectedContactsCount={detectedContactsCount}
             />
           </div>
+        ) : activeView === 'overview' ? (
+          <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading overview…</p>}>
+            <WorkspaceOverview
+              project={reviewProject}
+              onNavigate={(view) => {
+                if (view === 'brief') handleOpenBrief();
+                else if (view === 'questions') handleOpenQuestions();
+                else if (view === 'answer-link') handleOpenAnswerLink();
+                else setActiveView(view);
+              }}
+              onInspectInReview={handleInspectInReview}
+            />
+          </Suspense>
         ) : activeView === 'brief' && briefData ? (
           <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading brief…</p>}>
             <ProjectBrief
