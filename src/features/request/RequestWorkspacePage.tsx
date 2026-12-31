@@ -1,10 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, FileCheck2, FileText, HelpCircle, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
-import { AnswerLinkWorkspace } from '../answer-link/components/AnswerLinkWorkspace';
 import {
   clearAnswerLinkState,
   loadAnswerLinkState,
@@ -15,7 +14,6 @@ import type {
   ImportedReplyRecord,
   StoredQuestionSetRecord,
 } from '../answer-link/types';
-import { ProjectBrief } from '../brief/components/ProjectBrief';
 import {
   buildProjectBrief,
   isBriefOutdated,
@@ -27,8 +25,6 @@ import {
   saveProjectBrief,
 } from '../brief/lib/persistence';
 import type { ProjectBriefData } from '../brief/types';
-import { EvidenceLedger } from '../evidence-ledger/components/EvidenceLedger';
-import { FiveQuestions } from '../questions/components/FiveQuestions';
 import {
   clearQuestionsWorkspace,
   loadQuestionsWorkspace,
@@ -51,6 +47,30 @@ import {
 import { analyzeClientRequest } from './api';
 import { RequestInputPanel } from './RequestInputPanel';
 import { validateRequestInput } from './validation';
+
+const ProjectBrief = lazy(() =>
+  import('../brief/components/ProjectBrief').then((m) => ({
+    default: m.ProjectBrief,
+  })),
+);
+
+const EvidenceLedger = lazy(() =>
+  import('../evidence-ledger/components/EvidenceLedger').then((m) => ({
+    default: m.EvidenceLedger,
+  })),
+);
+
+const FiveQuestions = lazy(() =>
+  import('../questions/components/FiveQuestions').then((m) => ({
+    default: m.FiveQuestions,
+  })),
+);
+
+const AnswerLinkWorkspace = lazy(() =>
+  import('../answer-link/components/AnswerLinkWorkspace').then((m) => ({
+    default: m.AnswerLinkWorkspace,
+  })),
+);
 
 type WorkspaceView = 'review' | 'brief' | 'ledger' | 'questions' | 'answer-link';
 
@@ -480,43 +500,51 @@ export function RequestWorkspacePage() {
             />
           </div>
         ) : activeView === 'brief' && briefData ? (
-          <ProjectBrief
-            project={reviewProject}
-            brief={briefData}
-            isOutdated={isBriefOutdated(briefData, reviewProject)}
-            onUpdateBrief={handleUpdateBrief}
-            onRegenerateBrief={handleRegenerateBrief}
-            onBackToReview={() => setActiveView('review')}
-          />
+          <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading brief…</p>}>
+            <ProjectBrief
+              project={reviewProject}
+              brief={briefData}
+              isOutdated={isBriefOutdated(briefData, reviewProject)}
+              onUpdateBrief={handleUpdateBrief}
+              onRegenerateBrief={handleRegenerateBrief}
+              onBackToReview={() => setActiveView('review')}
+            />
+          </Suspense>
         ) : activeView === 'ledger' ? (
-          <EvidenceLedger
-            project={reviewProject}
-            brief={briefData}
-            onInspectInReview={handleInspectInReview}
-            onStartNewRequest={handleStartNewRequest}
-          />
+          <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading ledger…</p>}>
+            <EvidenceLedger
+              project={reviewProject}
+              brief={briefData}
+              onInspectInReview={handleInspectInReview}
+              onStartNewRequest={handleStartNewRequest}
+            />
+          </Suspense>
         ) : activeView === 'questions' && questionsData ? (
-          <FiveQuestions
-            project={reviewProject}
-            data={questionsData}
-            isOutdated={isQuestionsOutdated(questionsData, reviewProject)}
-            onUpdateData={handleUpdateQuestions}
-            onRefreshQuestions={handleRefreshQuestions}
-            onResetAutomaticRanking={handleResetAutomaticRanking}
-            onInspectInReview={handleInspectInReview}
-          />
+          <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading questions…</p>}>
+            <FiveQuestions
+              project={reviewProject}
+              data={questionsData}
+              isOutdated={isQuestionsOutdated(questionsData, reviewProject)}
+              onUpdateData={handleUpdateQuestions}
+              onRefreshQuestions={handleRefreshQuestions}
+              onResetAutomaticRanking={handleResetAutomaticRanking}
+              onInspectInReview={handleInspectInReview}
+            />
+          </Suspense>
         ) : activeView === 'answer-link' ? (
-          <AnswerLinkWorkspace
-            project={reviewProject}
-            availableQuestions={
-              questionsData?.questions ??
-              generateQuestionsWorkspace(reviewProject).questions
-            }
-            questionSets={answerLinkState.questionSets}
-            importedReplies={answerLinkState.importedReplies}
-            onCreateQuestionSet={handleCreateQuestionSet}
-            onApplyApproved={handleApplyApprovedClientAnswers}
-          />
+          <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading client link…</p>}>
+            <AnswerLinkWorkspace
+              project={reviewProject}
+              availableQuestions={
+                questionsData?.questions ??
+                generateQuestionsWorkspace(reviewProject).questions
+              }
+              questionSets={answerLinkState.questionSets}
+              importedReplies={answerLinkState.importedReplies}
+              onCreateQuestionSet={handleCreateQuestionSet}
+              onApplyApproved={handleApplyApprovedClientAnswers}
+            />
+          </Suspense>
         ) : (
           <ReviewWorkspace
             key={focusedPointId ?? 'default'}
