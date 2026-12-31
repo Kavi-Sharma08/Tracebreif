@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import {
   ArrowRight,
   FileCheck2,
@@ -7,9 +6,8 @@ import {
   Link2,
   Shield,
 } from 'lucide-react';
-import type { Project } from '../../types';
-import { ScopeEngine } from '../scope-engine/ScopeEngine';
-import type { ScopeNodeItem } from '../scope-engine/types';
+import { cn } from '../../lib/utils';
+import type { Project, RequirementPoint } from '../../types';
 
 type TargetView = 'review' | 'brief' | 'ledger' | 'questions' | 'answer-link';
 
@@ -18,6 +16,12 @@ interface WorkspaceOverviewProps {
   onNavigate: (view: TargetView) => void;
   onInspectInReview: (pointId: string) => void;
 }
+
+const NODE_STYLE: Record<RequirementPoint['status'], string> = {
+  Confirmed: 'border-accent-mint/50 bg-accent-mint/10 text-accent-mint',
+  Unclear: 'border-amber-400/50 bg-amber-400/10 text-amber-300',
+  Missing: 'border-coral/50 bg-coral/10 text-coral',
+};
 
 export function WorkspaceOverview({
   project,
@@ -51,27 +55,6 @@ export function WorkspaceOverview({
         (p.status === 'Unclear' || p.status === 'Missing'),
     )
     .slice(0, 5);
-
-  const scopeNodes: ScopeNodeItem[] = useMemo(() => {
-    return project.points.map((point, index) => {
-      const angle = (index / Math.max(1, project.points.length)) * Math.PI * 2;
-      return {
-        id: point.id,
-        label: point.decision,
-        status: point.status,
-        excluded: point.tags.includes('Excluded'),
-        source: point.source,
-        meaning: point.reason,
-        evidence: point.quote ? `"${point.quote}"` : 'App clarification',
-        position: [
-          Math.cos(angle) * 1.35,
-          Math.sin(angle) * 0.82,
-          (index % 2 === 0 ? 1 : -1) * 0.35,
-        ],
-        targetView: point.status === 'Missing' ? 'questions' : 'review',
-      };
-    });
-  }, [project.points]);
 
   const quickActions = [
     {
@@ -177,29 +160,46 @@ export function WorkspaceOverview({
       </dl>
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        {/* Compact Scope Engine */}
-        <div className="space-y-3 lg:col-span-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-normal text-ink">
-              Scope Engine
+        {/* Data-driven Scope Matrix (replaces repeated 3D canvas) */}
+        <section
+          aria-label="Scope decision matrix"
+          className="rounded-lg border border-border bg-midnight p-5 text-surface lg:col-span-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-accent-mint">
+              Scope Decision Matrix
             </h2>
-            <span className="font-mono text-[11px] text-ink-subtle">
-              Click a node to inspect
+            <span className="font-mono text-[11px] text-surface/60">
+              {project.points.length} tracked points
             </span>
           </div>
-          <ScopeEngine
-            compact
-            chapter="decisions"
-            nodes={scopeNodes}
-            onSelectNode={(node) => {
-              if (project.points.some((p) => p.id === node.id)) {
-                onInspectInReview(node.id);
-              } else if (node.targetView) {
-                onNavigate(node.targetView);
-              }
-            }}
-          />
-        </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {project.points.map((point) => {
+              const isExcluded = point.tags.includes('Excluded');
+              return (
+                <button
+                  key={point.id}
+                  type="button"
+                  onClick={() => onInspectInReview(point.id)}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded border px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:bg-white/10',
+                    isExcluded
+                      ? 'border-white/20 bg-white/5 text-surface/65 line-through'
+                      : NODE_STYLE[point.status],
+                  )}
+                >
+                  <span>{point.decision}</span>
+                  <span className="opacity-70">[{point.source}]</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="mt-4 border-t border-white/10 pt-3 font-mono text-[11px] text-surface/60">
+            Click any requirement node to inspect its evidence in Evidence Review.
+          </p>
+        </section>
 
         {/* Unresolved decisions & quick links */}
         <div className="space-y-6 lg:col-span-6">
