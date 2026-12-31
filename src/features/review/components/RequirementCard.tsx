@@ -57,9 +57,17 @@ export function RequirementCard({
 
   return (
     <article
+      tabIndex={0}
+      aria-current={isSelected ? 'true' : undefined}
       onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
       className={cn(
-        'cursor-pointer rounded-lg border bg-surface-elevated p-4 transition-colors sm:p-5',
+        'cursor-pointer rounded-lg border bg-surface-elevated p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-5',
         isSelected
           ? 'border-accent ring-1 ring-accent/40'
           : 'border-border hover:border-ink-subtle/40',
