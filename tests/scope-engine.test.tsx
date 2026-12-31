@@ -60,6 +60,7 @@ describe('ScopeEngine & WorkspaceOverview', () => {
     ).toBeInTheDocument();
 
     expect(screen.getByText(/Scope resolution/i)).toBeInTheDocument();
+    expect(screen.getByText(/Source: request/i)).toBeInTheDocument();
 
     // Clicking an unresolved item Inspect button navigates back to Evidence Review
     const inspectButtons = screen.getAllByRole('button', { name: 'Inspect' });

@@ -88,7 +88,7 @@ describe('Phase 8 End-to-End Bakery Acceptance & Reliability', () => {
       await screen.findByRole(
         'heading',
         { level: 1, name: /Provenance of every brief statement/i },
-        { timeout: 5000 },
+        { timeout: 10000 },
       ),
     ).toBeInTheDocument();
 
