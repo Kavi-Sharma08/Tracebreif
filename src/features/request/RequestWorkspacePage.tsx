@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileCheck2, FileText, Shield } from 'lucide-react';
+import { ArrowLeft, FileCheck2, FileText, HelpCircle, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
@@ -17,6 +17,19 @@ import {
 } from '../brief/lib/persistence';
 import type { ProjectBriefData } from '../brief/types';
 import { EvidenceLedger } from '../evidence-ledger/components/EvidenceLedger';
+import { FiveQuestions } from '../questions/components/FiveQuestions';
+import {
+  clearQuestionsWorkspace,
+  loadQuestionsWorkspace,
+  saveQuestionsWorkspace,
+} from '../questions/lib/persistence';
+import {
+  generateQuestionsWorkspace,
+  isQuestionsOutdated,
+  regenerateQuestionsWorkspace,
+  sortQuestions,
+} from '../questions/lib/prioritizeQuestions';
+import type { QuestionsWorkspaceData } from '../questions/types';
 import { ReviewWorkspace } from '../review/components/ReviewWorkspace';
 import { buildReviewProject } from '../review/lib/buildReviewPoints';
 import {
@@ -28,7 +41,7 @@ import { analyzeClientRequest } from './api';
 import { RequestInputPanel } from './RequestInputPanel';
 import { validateRequestInput } from './validation';
 
-type WorkspaceView = 'review' | 'brief' | 'ledger';
+type WorkspaceView = 'review' | 'brief' | 'ledger' | 'questions';
 
 export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
@@ -37,6 +50,8 @@ export function RequestWorkspacePage() {
   const [briefData, setBriefData] = useState<ProjectBriefData | null>(() =>
     loadProjectBrief(),
   );
+  const [questionsData, setQuestionsData] =
+    useState<QuestionsWorkspaceData | null>(() => loadQuestionsWorkspace());
   const [activeView, setActiveView] = useState<WorkspaceView>('review');
   const [focusedPointId, setFocusedPointId] = useState<string | null>(null);
   const [originalRequest, setOriginalRequest] = useState<string>(
@@ -71,9 +86,11 @@ export function RequestWorkspacePage() {
     setApiError(null);
     setReviewProject(null);
     setBriefData(null);
+    setQuestionsData(null);
     setActiveView('review');
     clearReviewProject();
     clearProjectBrief();
+    clearQuestionsWorkspace();
   };
 
   const handleSubmit = async () => {
@@ -116,7 +133,9 @@ export function RequestWorkspacePage() {
     );
     saveReviewProject(project);
     clearProjectBrief();
+    clearQuestionsWorkspace();
     setBriefData(null);
+    setQuestionsData(null);
     setReviewProject(project);
     setActiveView('review');
   };
@@ -129,8 +148,10 @@ export function RequestWorkspacePage() {
   const handleStartNewRequest = () => {
     clearReviewProject();
     clearProjectBrief();
+    clearQuestionsWorkspace();
     setReviewProject(null);
     setBriefData(null);
+    setQuestionsData(null);
     setActiveView('review');
   };
 
@@ -163,6 +184,45 @@ export function RequestWorkspacePage() {
     setActiveView('review');
   };
 
+  const handleOpenQuestions = () => {
+    if (!reviewProject) return;
+    if (!questionsData) {
+      const generated = generateQuestionsWorkspace(reviewProject);
+      saveQuestionsWorkspace(generated);
+      setQuestionsData(generated);
+    }
+    setActiveView('questions');
+  };
+
+  const handleUpdateQuestions = (nextData: QuestionsWorkspaceData) => {
+    setQuestionsData(nextData);
+    saveQuestionsWorkspace(nextData);
+  };
+
+  const handleRefreshQuestions = () => {
+    if (!reviewProject) return;
+    const next = questionsData
+      ? regenerateQuestionsWorkspace(questionsData, reviewProject)
+      : generateQuestionsWorkspace(reviewProject);
+    saveQuestionsWorkspace(next);
+    setQuestionsData(next);
+  };
+
+  const handleResetAutomaticRanking = () => {
+    if (!questionsData) return;
+    const reset: QuestionsWorkspaceData = {
+      ...questionsData,
+      hasManualOrder: false,
+      questions: sortQuestions(
+        questionsData.questions.map((q) => ({ ...q, manualOrder: undefined })),
+        false,
+      ),
+      updatedAt: new Date().toISOString(),
+    };
+    saveQuestionsWorkspace(reset);
+    setQuestionsData(reset);
+  };
+
   return (
     <div className="min-h-dvh bg-surface text-ink">
       <header className="border-b border-border bg-midnight text-surface">
@@ -192,7 +252,9 @@ export function RequestWorkspacePage() {
                   ? 'Project Brief'
                   : activeView === 'ledger'
                     ? 'Evidence Ledger'
-                    : 'Evidence Review'}
+                    : activeView === 'questions'
+                      ? 'Five Questions'
+                      : 'Evidence Review'}
             </span>
           </div>
 
@@ -247,6 +309,19 @@ export function RequestWorkspacePage() {
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                 Evidence Ledger
               </button>
+              <button
+                type="button"
+                onClick={handleOpenQuestions}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  activeView === 'questions'
+                    ? 'bg-accent text-white'
+                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                )}
+              >
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                Five Questions
+              </button>
             </div>
           </div>
         )}
@@ -281,6 +356,16 @@ export function RequestWorkspacePage() {
             brief={briefData}
             onInspectInReview={handleInspectInReview}
             onStartNewRequest={handleStartNewRequest}
+          />
+        ) : activeView === 'questions' && questionsData ? (
+          <FiveQuestions
+            project={reviewProject}
+            data={questionsData}
+            isOutdated={isQuestionsOutdated(questionsData, reviewProject)}
+            onUpdateData={handleUpdateQuestions}
+            onRefreshQuestions={handleRefreshQuestions}
+            onResetAutomaticRanking={handleResetAutomaticRanking}
+            onInspectInReview={handleInspectInReview}
           />
         ) : (
           <ReviewWorkspace
