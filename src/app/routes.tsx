@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import { ClientAnswerPage } from '../features/answer-link/components/ClientAnswerPage';
 import { LandingPage } from '../features/landing/LandingPage';
 import { RequestWorkspacePage } from '../features/request/RequestWorkspacePage';
 
@@ -36,15 +37,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/app" element={<RequestWorkspacePage />} />
-      <Route
-        path="/answer"
-        element={
-          <PlaceholderPage
-            title="Client Answer"
-            description="Client Answer Link placeholder."
-          />
-        }
-      />
+      <Route path="/answer" element={<ClientAnswerPage />} />
       <Route
         path="*"
         element={

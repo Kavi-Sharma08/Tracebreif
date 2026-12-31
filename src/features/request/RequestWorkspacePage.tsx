@@ -1,9 +1,20 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileCheck2, FileText, HelpCircle, Shield } from 'lucide-react';
+import { ArrowLeft, FileCheck2, FileText, HelpCircle, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
+import { AnswerLinkWorkspace } from '../answer-link/components/AnswerLinkWorkspace';
+import {
+  clearAnswerLinkState,
+  loadAnswerLinkState,
+  saveAnswerLinkState,
+  type AnswerLinkStorageState,
+} from '../answer-link/lib/persistence';
+import type {
+  ImportedReplyRecord,
+  StoredQuestionSetRecord,
+} from '../answer-link/types';
 import { ProjectBrief } from '../brief/components/ProjectBrief';
 import {
   buildProjectBrief,
@@ -41,7 +52,7 @@ import { analyzeClientRequest } from './api';
 import { RequestInputPanel } from './RequestInputPanel';
 import { validateRequestInput } from './validation';
 
-type WorkspaceView = 'review' | 'brief' | 'ledger' | 'questions';
+type WorkspaceView = 'review' | 'brief' | 'ledger' | 'questions' | 'answer-link';
 
 export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
@@ -52,6 +63,8 @@ export function RequestWorkspacePage() {
   );
   const [questionsData, setQuestionsData] =
     useState<QuestionsWorkspaceData | null>(() => loadQuestionsWorkspace());
+  const [answerLinkState, setAnswerLinkState] =
+    useState<AnswerLinkStorageState>(() => loadAnswerLinkState());
   const [activeView, setActiveView] = useState<WorkspaceView>('review');
   const [focusedPointId, setFocusedPointId] = useState<string | null>(null);
   const [originalRequest, setOriginalRequest] = useState<string>(
@@ -87,10 +100,12 @@ export function RequestWorkspacePage() {
     setReviewProject(null);
     setBriefData(null);
     setQuestionsData(null);
+    setAnswerLinkState({ questionSets: [], importedReplies: [] });
     setActiveView('review');
     clearReviewProject();
     clearProjectBrief();
     clearQuestionsWorkspace();
+    clearAnswerLinkState();
   };
 
   const handleSubmit = async () => {
@@ -134,8 +149,10 @@ export function RequestWorkspacePage() {
     saveReviewProject(project);
     clearProjectBrief();
     clearQuestionsWorkspace();
+    clearAnswerLinkState();
     setBriefData(null);
     setQuestionsData(null);
+    setAnswerLinkState({ questionSets: [], importedReplies: [] });
     setReviewProject(project);
     setActiveView('review');
   };
@@ -149,9 +166,11 @@ export function RequestWorkspacePage() {
     clearReviewProject();
     clearProjectBrief();
     clearQuestionsWorkspace();
+    clearAnswerLinkState();
     setReviewProject(null);
     setBriefData(null);
     setQuestionsData(null);
+    setAnswerLinkState({ questionSets: [], importedReplies: [] });
     setActiveView('review');
   };
 
@@ -223,6 +242,55 @@ export function RequestWorkspacePage() {
     setQuestionsData(reset);
   };
 
+  const handleOpenAnswerLink = () => {
+    if (!reviewProject) return;
+    if (!questionsData) {
+      const generated = generateQuestionsWorkspace(reviewProject);
+      saveQuestionsWorkspace(generated);
+      setQuestionsData(generated);
+    }
+    setActiveView('answer-link');
+  };
+
+  const handleCreateQuestionSet = (record: StoredQuestionSetRecord) => {
+    const nextState: AnswerLinkStorageState = {
+      ...answerLinkState,
+      questionSets: [record, ...answerLinkState.questionSets],
+    };
+    setAnswerLinkState(nextState);
+    saveAnswerLinkState(nextState);
+  };
+
+  const handleApplyApprovedClientAnswers = (
+    nextProject: Project,
+    record: ImportedReplyRecord,
+  ) => {
+    setReviewProject(nextProject);
+    saveReviewProject(nextProject);
+
+    if (briefData) {
+      const syncedBrief = regenerateProjectBrief(briefData, nextProject);
+      setBriefData(syncedBrief);
+      saveProjectBrief(syncedBrief);
+    }
+
+    if (questionsData) {
+      const syncedQuestions = regenerateQuestionsWorkspace(
+        questionsData,
+        nextProject,
+      );
+      setQuestionsData(syncedQuestions);
+      saveQuestionsWorkspace(syncedQuestions);
+    }
+
+    const nextLinkState: AnswerLinkStorageState = {
+      ...answerLinkState,
+      importedReplies: [record, ...answerLinkState.importedReplies],
+    };
+    setAnswerLinkState(nextLinkState);
+    saveAnswerLinkState(nextLinkState);
+  };
+
   return (
     <div className="min-h-dvh bg-surface text-ink">
       <header className="border-b border-border bg-midnight text-surface">
@@ -254,7 +322,9 @@ export function RequestWorkspacePage() {
                     ? 'Evidence Ledger'
                     : activeView === 'questions'
                       ? 'Five Questions'
-                      : 'Evidence Review'}
+                      : activeView === 'answer-link'
+                        ? 'Client Link'
+                        : 'Evidence Review'}
             </span>
           </div>
 
@@ -322,6 +392,19 @@ export function RequestWorkspacePage() {
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 Five Questions
               </button>
+              <button
+                type="button"
+                onClick={handleOpenAnswerLink}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  activeView === 'answer-link'
+                    ? 'bg-accent text-white'
+                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                )}
+              >
+                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Client Link
+              </button>
             </div>
           </div>
         )}
@@ -366,6 +449,18 @@ export function RequestWorkspacePage() {
             onRefreshQuestions={handleRefreshQuestions}
             onResetAutomaticRanking={handleResetAutomaticRanking}
             onInspectInReview={handleInspectInReview}
+          />
+        ) : activeView === 'answer-link' ? (
+          <AnswerLinkWorkspace
+            project={reviewProject}
+            availableQuestions={
+              questionsData?.questions ??
+              generateQuestionsWorkspace(reviewProject).questions
+            }
+            questionSets={answerLinkState.questionSets}
+            importedReplies={answerLinkState.importedReplies}
+            onCreateQuestionSet={handleCreateQuestionSet}
+            onApplyApproved={handleApplyApprovedClientAnswers}
           />
         ) : (
           <ReviewWorkspace
