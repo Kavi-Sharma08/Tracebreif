@@ -33,7 +33,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     vi.restoreAllMocks();
   });
 
-  it('persists brief edits and checklist completion across page refresh', () => {
+  it('persists brief edits and checklist completion across page refresh', async () => {
     seedReview();
 
     const { unmount } = render(
@@ -45,7 +45,11 @@ describe('ProjectBrief workspace UI & persistence', () => {
     // Switch to Project Brief view
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Bakery Website' }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Bakery Website' },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
 
     // Edit project summary
@@ -81,7 +85,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     );
   }, 15000);
 
-  it('supports adding, editing, and removing custom checklist tasks', () => {
+  it('supports adding, editing, and removing custom checklist tasks', async () => {
     seedReview();
 
     render(
@@ -92,9 +96,12 @@ describe('ProjectBrief workspace UI & persistence', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
 
-    fireEvent.change(screen.getByLabelText('New checklist task'), {
-      target: { value: 'Confirm domain name' },
-    });
+    fireEvent.change(
+      await screen.findByLabelText('New checklist task', {}, { timeout: 5000 }),
+      {
+        target: { value: 'Confirm domain name' },
+      },
+    );
     fireEvent.click(screen.getByRole('button', { name: /Add task/i }));
     expect(screen.getByText('Confirm domain name')).toBeInTheDocument();
 
@@ -128,7 +135,9 @@ describe('ProjectBrief workspace UI & persistence', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Copy brief/i }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Copy brief/i }, { timeout: 5000 }),
+    );
 
     await waitFor(() => {
       expect(screen.getByText(/Copied brief/i)).toBeInTheDocument();
@@ -143,7 +152,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     expect(copied).toContain('## Project Checklist');
   });
 
-  it('shows outdated notice when Phase 3 decisions change and regenerates safely', () => {
+  it('shows outdated notice when Phase 3 decisions change and regenerates safely', async () => {
     seedReview();
 
     render(
@@ -154,6 +163,11 @@ describe('ProjectBrief workspace UI & persistence', () => {
 
     // Generate brief first
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
+    await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Bakery Website' },
+      { timeout: 5000 },
+    );
 
     // Go back to Evidence Review and Confirm "Modern design"
     fireEvent.click(screen.getByRole('button', { name: /Evidence Review/i }));

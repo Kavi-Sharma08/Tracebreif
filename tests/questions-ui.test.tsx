@@ -48,7 +48,7 @@ describe('FiveQuestions workspace UI & persistence', () => {
     vi.restoreAllMocks();
   });
 
-  it('displays top 5 questions and Other questions, edits scores/text, adds/removes custom questions, and persists after refresh', () => {
+  it('displays top 5 questions and Other questions, edits scores/text, adds/removes custom questions, and persists after refresh', async () => {
     seedBakeryProject();
 
     const { unmount } = render(
@@ -59,7 +59,11 @@ describe('FiveQuestions workspace UI & persistence', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Five Questions/i }));
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Five Questions' }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Five Questions' },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Other questions to consider/i }),
@@ -129,7 +133,13 @@ describe('FiveQuestions workspace UI & persistence', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Five Questions/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Copy questions/i }));
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: /Copy questions/i },
+        { timeout: 5000 },
+      ),
+    );
 
     await waitFor(() => {
       expect(screen.getByText(/Copied questions/i)).toBeInTheDocument();

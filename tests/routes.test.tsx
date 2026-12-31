@@ -4,50 +4,60 @@ import { describe, expect, it } from 'vitest';
 import { AppRoutes } from '../src/app/routes';
 
 describe('AppRoutes', () => {
-  it('renders the landing page at /', () => {
+  it('renders the landing page at /', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes />
       </MemoryRouter>,
     );
     expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: /Your client's words\./i,
-      }),
+      await screen.findByRole(
+        'heading',
+        {
+          level: 1,
+          name: /Your client's words\./i,
+        },
+        { timeout: 10000 },
+      ),
     ).toBeInTheDocument();
   });
 
-  it('renders the workspace at /app', () => {
+  it('renders the workspace at /app', async () => {
     render(
       <MemoryRouter initialEntries={['/app']}>
         <AppRoutes />
       </MemoryRouter>,
     );
     expect(
-      screen.getByRole('heading', { name: "Start with the client's words." }),
+      await screen.findByRole(
+        'heading',
+        { name: "Start with the client's words." },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
   });
 
-  it('renders the client answer page at /answer', () => {
+  it('renders the client answer page at /answer', async () => {
     render(
       <MemoryRouter initialEntries={['/answer']}>
         <AppRoutes />
       </MemoryRouter>,
     );
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         name: /We couldn't load these questions/i,
       }),
     ).toBeInTheDocument();
   });
 
-  it('renders a not-found placeholder for unknown routes', () => {
+  it('renders a not-found placeholder for unknown routes', async () => {
     render(
       <MemoryRouter initialEntries={['/unknown-route']}>
         <AppRoutes />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Page Not Found' }),
+    ).toBeInTheDocument();
   });
 });

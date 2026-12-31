@@ -42,7 +42,7 @@ describe('EvidenceLedger workspace UI', () => {
     window.localStorage.clear();
   });
 
-  it('filters entries by source category and status, and navigates to Evidence Review on inspect', () => {
+  it('filters entries by source category and status, and navigates to Evidence Review on inspect', async () => {
     seedProject();
 
     render(
@@ -53,10 +53,14 @@ describe('EvidenceLedger workspace UI', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Evidence Ledger/i }));
     expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: /Provenance of every brief statement/i,
-      }),
+      await screen.findByRole(
+        'heading',
+        {
+          level: 1,
+          name: /Provenance of every brief statement/i,
+        },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
 
     // Filter by Developer-added

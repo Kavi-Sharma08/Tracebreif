@@ -132,7 +132,11 @@ describe('ClientAnswerPage & Developer Answer Link UI', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Client Link/i }));
     fireEvent.click(
-      screen.getByRole('button', { name: /Generate shareable link/i }),
+      await screen.findByRole(
+        'button',
+        { name: /Generate shareable link/i },
+        { timeout: 5000 },
+      ),
     );
 
     const shareInput = screen.getByLabelText(
