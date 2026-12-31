@@ -14,21 +14,21 @@ export function ClosingCtaSection() {
           className="mx-auto max-w-3xl text-center"
         >
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            Ready to clarify scope
+            The Scope Observatory
           </p>
           <h2 className="mt-5 font-display text-4xl font-normal leading-[1.1] text-ink sm:text-5xl">
-            Before you build it, make sure you understand it.
+            Good projects begin with clear decisions.
           </h2>
           <p className="mt-5 text-base leading-relaxed text-ink-muted sm:text-lg">
-            Start with the client&apos;s words. End with a brief everyone can
-            work from.
+            Start with the client&apos;s words. End with an evidence-backed
+            brief everyone can build from.
           </p>
           <div className="mt-9 flex justify-center">
             <Link
               to="/app"
               className="inline-flex items-center gap-2 rounded-md bg-midnight px-7 py-4 text-sm font-medium text-surface transition-colors hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              Open TraceBrief
+              Build your first project brief
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

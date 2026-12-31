@@ -1,12 +1,12 @@
 import { MotionConfig } from 'motion/react';
+import { CapabilitiesSection } from './CapabilitiesSection';
 import { ClosingCtaSection } from './ClosingCtaSection';
 import { HeroSection } from './HeroSection';
 import { LandingFooter } from './LandingFooter';
 import { LandingNav } from './LandingNav';
 import { PrinciplesMarquee } from './PrinciplesMarquee';
-import { PrinciplesSection } from './PrinciplesSection';
 import { ProblemSection } from './ProblemSection';
-import { WorkflowSection } from './WorkflowSection';
+import { StoryChaptersSection } from './StoryChaptersSection';
 
 export function LandingPage() {
   return (
@@ -17,8 +17,8 @@ export function LandingPage() {
           <HeroSection />
           <PrinciplesMarquee />
           <ProblemSection />
-          <WorkflowSection />
-          <PrinciplesSection />
+          <StoryChaptersSection />
+          <CapabilitiesSection />
           <ClosingCtaSection />
         </main>
         <LandingFooter />
