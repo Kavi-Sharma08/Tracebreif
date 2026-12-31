@@ -53,6 +53,20 @@ describe('maskContacts', () => {
     expect(result.maskedCount).toBe(0);
     expect(result.masked).toBe(original);
   });
+
+  it('masks international phone numbers and adjacent comma-separated contacts while preserving length', () => {
+    const original =
+      'Reach +44 7911 123456 or +1 (555) 234-5678, or kavi@example.com,9876543210.';
+    const result = maskContacts(original);
+
+    expect(result.emailCount).toBe(1);
+    expect(result.phoneCount).toBe(3);
+    expect(result.masked.length).toBe(original.length);
+    expect(result.masked).not.toContain('7911');
+    expect(result.masked).not.toContain('555');
+    expect(result.masked).not.toContain('kavi@example.com');
+    expect(result.masked).not.toContain('9876543210');
+  });
 });
 
 describe('validateRequestInput', () => {

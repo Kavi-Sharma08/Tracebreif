@@ -8,12 +8,13 @@ export interface MaskingResult {
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 
 /**
- * Matches common phone number formats including Indian mobile/landline numbers
- * (+91, 91, 0 prefix, 10-digit starting 6-9, spaced/dashed) and general
- * international phone numbers (10-13 digits with separators).
+ * Matches common phone number formats including:
+ * - Indian mobile numbers (+91, 91, 0 prefix, 10-digit starting 6-9, spaced/dashed)
+ * - International numbers (+country code with 8-14 digits and optional parens/spaces/dashes)
+ * - Standard 10-digit dashed/spaced/parenthesized numbers
  */
 const PHONE_REGEX =
-  /(?<!\w)(?:(?:\+91[\s.-]?|91[\s.-]?|0)?[6-9]\d{4}[\s.-]?\d{5}|(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?|\d{2,4}[\s.-])\d{3,4}[\s.-]\d{4})(?!\w)/g;
+  /(?<!\w)(?:(?:\+91[\s.-]?|91[\s.-]?|0)?[6-9]\d{4}[\s.-]?\d{5}|\+\d{1,3}[\s.-]?(?:\(\d{1,4}\)[\s.-]?)?(?:\d[\s.-]?){7,12}\d|(?:\(\d{2,4}\)[\s.-]?|\d{2,4}[\s.-])\d{3,4}[\s.-]\d{4})(?!\w)/g;
 
 function maskToken(value: string): string {
   return '*'.repeat(value.length);
