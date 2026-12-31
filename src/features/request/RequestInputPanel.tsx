@@ -10,6 +10,7 @@ interface RequestInputPanelProps {
   onChange: (nextValue: string) => void;
   onClear: () => void;
   onSubmit: () => void;
+  onContinueManually?: () => void;
   isLoading: boolean;
   validationError: string | null;
   apiError: string | null;
@@ -21,6 +22,7 @@ export function RequestInputPanel({
   onChange,
   onClear,
   onSubmit,
+  onContinueManually,
   isLoading,
   validationError,
   apiError,
@@ -136,13 +138,24 @@ export function RequestInputPanel({
               <span>{activeError}</span>
             </div>
             {apiError && !isLoading && (
-              <button
-                type="button"
-                onClick={onSubmit}
-                className="shrink-0 font-mono text-xs font-medium text-rose-800 underline underline-offset-4 hover:text-rose-950"
-              >
-                Retry
-              </button>
+              <div className="flex shrink-0 items-center gap-3">
+                {onContinueManually && value.trim().length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onContinueManually}
+                    className="font-mono text-xs font-medium text-rose-900 underline underline-offset-4 hover:text-rose-950"
+                  >
+                    Continue manually
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onSubmit}
+                  className="font-mono text-xs font-medium text-rose-800 underline underline-offset-4 hover:text-rose-950"
+                >
+                  Retry
+                </button>
+              </div>
             )}
           </div>
         )}

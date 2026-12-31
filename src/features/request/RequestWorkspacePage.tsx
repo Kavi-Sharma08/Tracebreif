@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileCheck2, FileText, HelpCircle, Link2, Shield } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileCheck2, FileText, HelpCircle, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
@@ -72,6 +72,7 @@ export function RequestWorkspacePage() {
   );
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -141,12 +142,22 @@ export function RequestWorkspacePage() {
       return;
     }
 
+    const persistSafe = (ok: boolean) => {
+      if (!ok) {
+        setStorageWarning(
+          'Unable to save changes to browser storage. Your work remains active in memory for this session.',
+        );
+      } else if (storageWarning) {
+        setStorageWarning(null);
+      }
+    };
+
     const project = buildReviewProject(
       originalRequest,
       result.projectType,
       result.candidates,
     );
-    saveReviewProject(project);
+    persistSafe(saveReviewProject(project));
     clearProjectBrief();
     clearQuestionsWorkspace();
     clearAnswerLinkState();
@@ -159,7 +170,32 @@ export function RequestWorkspacePage() {
 
   const handleUpdateProject = (nextProject: Project) => {
     setReviewProject(nextProject);
-    saveReviewProject(nextProject);
+    if (!saveReviewProject(nextProject)) {
+      setStorageWarning(
+        'Unable to save changes to browser storage. Your work remains active in memory for this session.',
+      );
+    }
+  };
+
+  const handleContinueManually = () => {
+    const validation = validateRequestInput(originalRequest);
+    if (!validation.valid) {
+      setValidationError(validation.error);
+      return;
+    }
+    const manualProject = buildReviewProject(
+      originalRequest,
+      'Manual Project Review',
+      [],
+    );
+    if (!saveReviewProject(manualProject)) {
+      setStorageWarning(
+        'Unable to save changes to browser storage. Your work remains active in memory for this session.',
+      );
+    }
+    setApiError(null);
+    setReviewProject(manualProject);
+    setActiveView('review');
   };
 
   const handleStartNewRequest = () => {
@@ -411,6 +447,24 @@ export function RequestWorkspacePage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
+        {storageWarning && (
+          <div
+            role="status"
+            className="mb-6 flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>{storageWarning}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStorageWarning(null)}
+              className="font-mono text-xs underline underline-offset-4"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {!reviewProject ? (
           <div className="mx-auto max-w-4xl">
             <RequestInputPanel
@@ -418,6 +472,7 @@ export function RequestWorkspacePage() {
               onChange={handleChange}
               onClear={handleClear}
               onSubmit={handleSubmit}
+              onContinueManually={handleContinueManually}
               isLoading={isLoading}
               validationError={validationError}
               apiError={apiError}

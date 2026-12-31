@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AlertTriangle, FileText, RotateCcw } from 'lucide-react';
 import type { RequirementPoint } from '../../../types';
 import { cn } from '../../../lib/utils';
@@ -15,6 +16,7 @@ export function OriginalRequestPanel({
   selectedPoint,
   onStartNewRequest,
 }: OriginalRequestPanelProps) {
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const hasValidSpan =
     selectedPoint !== null &&
     selectedPoint.start >= 0 &&
@@ -50,14 +52,36 @@ export function OriginalRequestPanel({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onStartNewRequest}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 font-mono text-xs text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          New request
-        </button>
+        {confirmingReset ? (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmingReset(false);
+                onStartNewRequest();
+              }}
+              className="rounded border border-rose-300 bg-rose-50 px-2.5 py-1 font-mono text-xs font-medium text-rose-900 hover:bg-rose-100"
+            >
+              Confirm reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingReset(false)}
+              className="rounded border border-border px-2.5 py-1 font-mono text-xs text-ink-muted hover:bg-surface-muted"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmingReset(true)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 font-mono text-xs text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            New request
+          </button>
+        )}
       </div>
 
       <div className="mt-4 rounded-md border border-border bg-surface p-4">

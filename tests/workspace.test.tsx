@@ -170,6 +170,7 @@ describe('RequestWorkspacePage', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /New request/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm reset/i }));
     const clearTextarea = screen.getByLabelText(
       /Client's original message/i,
     ) as HTMLTextAreaElement;
