@@ -22,6 +22,7 @@ import type {
   ScoreFactor,
 } from '../types';
 import { OtherQuestions } from './OtherQuestions';
+import { PrioritySpectrumVisual } from './PrioritySpectrumVisual';
 import { QuestionCard } from './QuestionCard';
 
 interface FiveQuestionsProps {
@@ -382,6 +383,11 @@ export function FiveQuestions({
       )}
 
       {/* Top 5 */}
+      <PrioritySpectrumVisual
+        topFive={topFive}
+        otherCount={otherQuestions.length}
+      />
+
       <section aria-label="Top five prioritized questions" className="space-y-3">
         {topFive.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border bg-surface-elevated p-8 text-center text-sm text-ink-muted">

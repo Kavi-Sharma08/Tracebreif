@@ -7,6 +7,7 @@ import type { BriefItem, ProjectBriefData } from '../types';
 import { BriefSection } from './BriefSection';
 import { BriefToolbar } from './BriefToolbar';
 import { ProjectChecklist } from './ProjectChecklist';
+import { ScopeBlueprintVisual } from './ScopeBlueprintVisual';
 
 interface ProjectBriefProps {
   project: Project;
@@ -90,6 +91,8 @@ export function ProjectBrief({
         onRegenerateBrief={onRegenerateBrief}
         onBackToReview={onBackToReview}
       />
+
+      <ScopeBlueprintVisual brief={brief} />
 
       {/* Project Overview */}
       <section className="rounded-lg border border-border bg-surface-elevated p-5 sm:p-7">

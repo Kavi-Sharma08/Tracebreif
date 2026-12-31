@@ -7,6 +7,7 @@ import {
   REPLY_CODE_SCHEMA_VERSION,
   type ClientAnswerEntry,
 } from '../types';
+import { ClientProgressVisual } from './ClientProgressVisual';
 import { ClientQuestionCard } from './ClientQuestionCard';
 import { ReplyCodeDisplay } from './ReplyCodeDisplay';
 
@@ -138,6 +139,11 @@ export function ClientAnswerPage() {
                 {decoded.payload.intro ||
                   'Please answer whichever questions you know right now. If something is still undecided, choose "Not sure yet" or leave it blank.'}
               </p>
+
+              <ClientProgressVisual
+                questions={decoded.payload.questions}
+                answers={answers}
+              />
 
               <div className="mt-4 flex items-start gap-2 rounded-md border border-border bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
                 <ShieldCheck
