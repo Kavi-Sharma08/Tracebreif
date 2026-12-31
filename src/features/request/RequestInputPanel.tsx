@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { cn } from '../../lib/utils';
+import { RequestIntakeVisual } from './RequestIntakeVisual';
 import { MAX_REQUEST_LENGTH } from './validation';
 
 const PLACEHOLDER_REQUEST =
@@ -107,6 +108,12 @@ export function RequestInputPanel({
             identify what is confirmed, what needs clarification, and what
             hasn&apos;t been specified.
           </p>
+
+          <RequestIntakeVisual
+            charCount={charCount}
+            detectedContactsCount={detectedContactsCount}
+            isLoading={isLoading}
+          />
         </div>
 
         {/* Request composer surface */}
