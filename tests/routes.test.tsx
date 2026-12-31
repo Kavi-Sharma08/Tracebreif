@@ -15,7 +15,7 @@ describe('AppRoutes', () => {
         'heading',
         {
           level: 1,
-          name: /Your client's words\./i,
+          name: /From vague requests/i,
         },
         { timeout: 10000 },
       ),

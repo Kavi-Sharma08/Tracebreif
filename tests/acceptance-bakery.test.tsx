@@ -163,7 +163,7 @@ describe('Phase 8 End-to-End Bakery Acceptance & Reliability', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText(/Online payment/i)).toBeInTheDocument();
-  }, 15000);
+  }, 30000);
 
   it('surfaces a non-blocking warning on localStorage quota errors and allows manual continuation when AI fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network down'));

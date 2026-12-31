@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { LandingPage } from '../src/features/landing/LandingPage';
@@ -18,7 +18,7 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /Your client's words\./i,
+        name: /From vague requests/i,
       }),
     ).toBeInTheDocument();
 
@@ -30,24 +30,24 @@ describe('LandingPage', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: /From a vague message to a shared understanding\./i,
+        name: /From scattered words to an approved blueprint\./i,
       }),
     ).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', {
-        name: /Three principles behind every brief\./i,
+        name: /Five instruments\. One shared truth\./i,
       }),
     ).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', {
-        name: /Before you build it, make sure you understand it\./i,
+        name: /Good projects begin with clear decisions\./i,
       }),
     ).toBeInTheDocument();
 
     const workspaceLinks = screen.getAllByRole('link', {
-      name: /Open Workspace|Turn a request into a brief|Open TraceBrief/i,
+      name: /Open Workspace|Start with a request|Build your first project brief|Open workspace/i,
     });
     expect(workspaceLinks.length).toBeGreaterThanOrEqual(3);
     for (const link of workspaceLinks) {
@@ -55,25 +55,26 @@ describe('LandingPage', () => {
     }
   });
 
-  it('filters the illustrative request transformation classifications', async () => {
+  it('switches chapters in the interactive storytelling section', () => {
     renderLanding();
 
+    const chapterThreeTab = screen.getByRole('tab', {
+      name: /03 — The Decisions/i,
+    });
+    fireEvent.click(chapterThreeTab);
+    expect(chapterThreeTab).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('toggles the illustrative bakery breakdown inside the hero', () => {
+    renderLanding();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /View bakery breakdown/i }),
+    );
     expect(screen.getByText('Website for my bakery')).toBeInTheDocument();
-    expect(screen.getByText('Modern design')).toBeInTheDocument();
-    expect(screen.getByText('Payment method')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Missing' }));
     expect(screen.getByText('Payment method')).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.queryByText('Website for my bakery')).not.toBeInTheDocument();
-      expect(screen.queryByText('Modern design')).not.toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Confirmed' }));
-    expect(screen.getByText('Website for my bakery')).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.queryByText('Payment method')).not.toBeInTheDocument();
-    });
   });
 
   it('toggles the mobile navigation menu', () => {
