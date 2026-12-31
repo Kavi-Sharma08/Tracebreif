@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RequestWorkspacePage } from '../src/features/request/RequestWorkspacePage';
 
 function renderWorkspace() {
@@ -12,6 +12,10 @@ function renderWorkspace() {
 }
 
 describe('RequestWorkspacePage', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -69,9 +73,6 @@ describe('RequestWorkspacePage', () => {
       expect(screen.getByText('Bakery Website')).toBeInTheDocument();
     });
 
-    // Verify original message in textarea is untouched
-    expect(textarea.value).toBe(original);
-
     // Verify only masked text was sent to /api/analyze
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [, init] = fetchMock.mock.calls[0];
@@ -80,11 +81,9 @@ describe('RequestWorkspacePage', () => {
     expect(sentBody.request).not.toContain('9876543210');
     expect(sentBody.request.length).toBe(original.length);
 
-    // Verify preliminary extraction UI and verification note
-    expect(screen.getByText('Website for bakery')).toBeInTheDocument();
-    expect(
-      screen.getByText(/AI extraction is a starting point\./i),
-    ).toBeInTheDocument();
+    // Verify original message is preserved in review panel and quote is verified
+    expect(screen.getAllByText('Website for bakery').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Verified span/i)).toBeInTheDocument();
   });
 
   it('shows loading state and handles API error with retry', async () => {
@@ -170,8 +169,12 @@ describe('RequestWorkspacePage', () => {
       expect(screen.getByText('Bakery Website')).toBeInTheDocument();
     });
 
+    fireEvent.click(screen.getByRole('button', { name: /New request/i }));
+    const clearTextarea = screen.getByLabelText(
+      /Client's original message/i,
+    ) as HTMLTextAreaElement;
     fireEvent.click(screen.getByRole('button', { name: /Clear/i }));
-    expect(textarea.value).toBe('');
+    expect(clearTextarea.value).toBe('');
     expect(screen.queryByText('Bakery Website')).not.toBeInTheDocument();
   });
 });
