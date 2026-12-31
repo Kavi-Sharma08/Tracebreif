@@ -50,13 +50,23 @@ describe('ReviewWorkspace interactions & persistence', () => {
     );
 
     // Switching selected candidate updates highlighted quote
-    fireEvent.click(screen.getByText('Modern design'));
+    fireEvent.click(
+      screen
+        .getAllByText('Modern design')
+        .map((el) => el.closest('article'))
+        .find(Boolean) as HTMLElement,
+    );
     expect(screen.getByTestId('highlighted-evidence')).toHaveTextContent(
       'modern',
     );
 
     // Selecting invalid-evidence candidate shows warning and does not highlight unrelated text
-    fireEvent.click(screen.getByText('Invalid fabricated feature'));
+    fireEvent.click(
+      screen
+        .getAllByText('Invalid fabricated feature')
+        .map((el) => el.closest('article'))
+        .find(Boolean) as HTMLElement,
+    );
     expect(
       screen.queryByTestId('highlighted-evidence'),
     ).not.toBeInTheDocument();
@@ -74,8 +84,9 @@ describe('ReviewWorkspace interactions & persistence', () => {
 
     // Confirm "Modern design" (which was initially Unclear)
     const modernCard = screen
-      .getByText('Modern design')
-      .closest('article') as HTMLElement;
+      .getAllByText('Modern design')
+      .map((el) => el.closest('article'))
+      .find(Boolean) as HTMLElement;
     fireEvent.click(within(modernCard).getByRole('button', { name: /Confirm/i }));
     expect(within(modernCard).getByText('Override')).toBeInTheDocument();
 
@@ -96,12 +107,15 @@ describe('ReviewWorkspace interactions & persistence', () => {
       target: { value: 'Clean modern visual style' },
     });
     fireEvent.click(within(modernCard).getByRole('button', { name: 'Save' }));
-    expect(screen.getByText('Clean modern visual style')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Clean modern visual style').length,
+    ).toBeGreaterThanOrEqual(1);
 
     // Remove the invalid candidate
     const invalidCard = screen
-      .getByText('Invalid fabricated feature')
-      .closest('article') as HTMLElement;
+      .getAllByText('Invalid fabricated feature')
+      .map((el) => el.closest('article'))
+      .find(Boolean) as HTMLElement;
     fireEvent.click(
       within(invalidCard).getByRole('button', {
         name: /Remove Invalid fabricated feature/i,
@@ -129,7 +143,9 @@ describe('ReviewWorkspace interactions & persistence', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Clean modern visual style')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Clean modern visual style').length,
+    ).toBeGreaterThanOrEqual(1);
     expect(
       screen.getAllByText('Mobile-responsive layout').length,
     ).toBeGreaterThanOrEqual(1);

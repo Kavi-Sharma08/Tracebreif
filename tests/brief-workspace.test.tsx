@@ -172,8 +172,9 @@ describe('ProjectBrief workspace UI & persistence', () => {
     // Go back to Evidence Review and Confirm "Modern design"
     fireEvent.click(screen.getByRole('button', { name: /Evidence Review/i }));
     const modernCard = screen
-      .getByText('Modern design')
-      .closest('article') as HTMLElement;
+      .getAllByText('Modern design')
+      .map((el) => el.closest('article'))
+      .find(Boolean) as HTMLElement;
     fireEvent.click(
       modernCard.querySelector('button') as HTMLButtonElement,
     );

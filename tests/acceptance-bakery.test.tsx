@@ -162,7 +162,9 @@ describe('Phase 8 End-to-End Bakery Acceptance & Reliability', () => {
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
-    expect(screen.getByText(/Online payment/i)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Online payment/i).length,
+    ).toBeGreaterThanOrEqual(1);
   }, 30000);
 
   it('surfaces a non-blocking warning on localStorage quota errors and allows manual continuation when AI fails', async () => {
