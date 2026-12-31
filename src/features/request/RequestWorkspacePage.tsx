@@ -381,9 +381,9 @@ export function RequestWorkspacePage() {
             <span aria-hidden="true" className="text-white/25">
               /
             </span>
-            <span className="font-mono text-xs text-surface/70">
+            <span className="font-mono text-xs text-surface/75">
               {!reviewProject
-                ? 'Workspace'
+                ? 'New scope analysis'
                 : activeView === 'overview'
                   ? 'Overview'
                   : activeView === 'brief'
@@ -396,6 +396,11 @@ export function RequestWorkspacePage() {
                           ? 'Client Link'
                           : 'Evidence Review'}
             </span>
+            {!reviewProject && (
+              <span className="rounded border border-accent-mint/35 bg-navy px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent-mint">
+                Draft
+              </span>
+            )}
           </div>
 
           <Link

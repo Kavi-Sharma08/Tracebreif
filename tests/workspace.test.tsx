@@ -20,6 +20,21 @@ describe('RequestWorkspacePage', () => {
     vi.restoreAllMocks();
   });
 
+  it('enforces the 5,000-character limit and updates the live counter', () => {
+    renderWorkspace();
+
+    expect(screen.getByText('New scope analysis')).toBeInTheDocument();
+    expect(screen.getByText('Draft')).toBeInTheDocument();
+    expect(screen.getByText('0 / 5,000')).toBeInTheDocument();
+
+    const textarea = screen.getByLabelText(/Client's original message/i);
+    fireEvent.change(textarea, { target: { value: 'x'.repeat(5001) } });
+    expect(screen.getByText('5,001 / 5,000')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Analyse Request/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/5,000-character limit/i);
+  });
+
   it('shows validation error on empty or whitespace-only submit', () => {
     renderWorkspace();
 

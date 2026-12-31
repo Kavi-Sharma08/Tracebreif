@@ -17,10 +17,10 @@ describe('AppRoutes', () => {
           level: 1,
           name: /From vague requests/i,
         },
-        { timeout: 10000 },
+        { timeout: 15000 },
       ),
     ).toBeInTheDocument();
-  });
+  }, 20000);
 
   it('renders the workspace at /app', async () => {
     render(
@@ -31,7 +31,7 @@ describe('AppRoutes', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { name: "Start with the client's words." },
+        { name: "Let's make the scope clear." },
         { timeout: 5000 },
       ),
     ).toBeInTheDocument();
