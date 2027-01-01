@@ -93,42 +93,49 @@ function getStageForTime(t: number): (typeof STAGES)[number]['id'] {
 }
 
 function createCanvasTexture(
-  width: number,
-  height: number,
+  logicalWidth: number,
+  logicalHeight: number,
+  anisotropy: number,
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
 ): THREE.CanvasTexture {
+  const dpr =
+    typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 2;
+  const scale = Math.max(2, Math.min(dpr, 3));
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = Math.round(logicalWidth * scale);
+  canvas.height = Math.round(logicalHeight * scale);
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    draw(ctx, width, height);
+    ctx.scale(scale, scale);
+    draw(ctx, logicalWidth, logicalHeight);
   }
   const texture = new THREE.CanvasTexture(canvas);
-  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = anisotropy;
   texture.needsUpdate = true;
   return texture;
 }
 
-function createChatTexture(): THREE.CanvasTexture {
-  return createCanvasTexture(512, 440, (ctx, w, h) => {
+function createChatTexture(anisotropy: number): THREE.CanvasTexture {
+  return createCanvasTexture(512, 440, anisotropy, (ctx, w, h) => {
     ctx.fillStyle = '#dcf8e6';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(11, 18, 40, 0.14)';
+    ctx.strokeStyle = 'rgba(6, 95, 70, 0.25)';
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, w - 8, h - 8);
 
-    ctx.fillStyle = '#0f766e';
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText('CLIENT MESSAGE', 32, 48);
+    ctx.fillStyle = '#065f46';
+    ctx.font = '700 26px "Inter", "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('CLIENT MESSAGE', 32, 52);
 
-    ctx.strokeStyle = 'rgba(15, 118, 110, 0.25)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(6, 95, 70, 0.28)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(32, 68);
-    ctx.lineTo(w - 32, 68);
+    ctx.moveTo(32, 74);
+    ctx.lineTo(w - 32, 74);
     ctx.stroke();
 
     const lines = [
@@ -137,86 +144,99 @@ function createChatTexture(): THREE.CanvasTexture {
       'Customers order cakes online.',
       'Need it quickly.',
     ];
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '500 26px sans-serif';
+    ctx.fillStyle = '#020617';
+    ctx.font = '600 32px "Inter", "Segoe UI", system-ui, sans-serif';
     lines.forEach((line, idx) => {
-      ctx.fillText(line, 32, 134 + idx * 70);
+      ctx.fillText(line, 32, 142 + idx * 74, w - 64);
     });
   });
 }
 
-function createBriefTexture(): THREE.CanvasTexture {
-  return createCanvasTexture(512, 720, (ctx, w, h) => {
+function createBriefTexture(anisotropy: number): THREE.CanvasTexture {
+  return createCanvasTexture(512, 720, anisotropy, (ctx, w, h) => {
     ctx.fillStyle = '#16213f';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.35)';
+    ctx.strokeStyle = 'rgba(45, 212, 191, 0.45)';
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, w - 8, h - 8);
 
     ctx.fillStyle = '#2dd4bf';
-    ctx.font = 'bold 22px monospace';
-    ctx.fillText('PROJECT BRIEF', 32, 52);
+    ctx.font = '700 28px "Inter", "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('PROJECT BRIEF', 32, 56);
 
-    ctx.strokeStyle = 'rgba(250, 248, 245, 0.16)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(250, 248, 245, 0.22)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(32, 74);
-    ctx.lineTo(w - 32, 74);
+    ctx.moveTo(32, 82);
+    ctx.lineTo(w - 32, 82);
     ctx.stroke();
   });
 }
 
-function createLabelTexture(text: string): THREE.CanvasTexture {
-  return createCanvasTexture(256, 64, (ctx, w, h) => {
+function createLabelTexture(
+  text: string,
+  anisotropy: number,
+): THREE.CanvasTexture {
+  return createCanvasTexture(320, 80, anisotropy, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#2dd4bf';
-    ctx.font = 'bold 28px monospace';
+    ctx.fillStyle = '#5eead4';
+    ctx.font = '700 36px "Inter", "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, w / 2, h / 2);
   });
 }
 
-function createStampTexture(): THREE.CanvasTexture {
-  return createCanvasTexture(384, 88, (ctx, w, h) => {
+function createStampTexture(anisotropy: number): THREE.CanvasTexture {
+  return createCanvasTexture(420, 96, anisotropy, (ctx, w, h) => {
     ctx.fillStyle = '#0f766e';
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#5eead4';
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, w - 8, h - 8);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 26px monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 30px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('✓ SCOPE AGREED', w / 2, h / 2);
   });
 }
 
+const STATUS_BADGES: Record<string, string> = {
+  Confirmed: '✓ CONFIRMED',
+  Unclear: '? UNCLEAR',
+  Missing: '! MISSING',
+  'Pending scan': '• PENDING SCAN',
+  'Client answered': '✓ CLIENT ANSWERED',
+};
+
 function createCardFaceTexture(
   title: string,
   statusLabel: string,
   bgHex: string,
+  anisotropy: number,
 ): THREE.CanvasTexture {
-  return createCanvasTexture(420, 96, (ctx, w, h) => {
-    ctx.fillStyle = '#0f172a';
+  return createCanvasTexture(480, 112, anisotropy, (ctx, w, h) => {
+    ctx.fillStyle = '#0b132b';
     ctx.fillRect(0, 0, w, h);
 
     ctx.fillStyle = bgHex;
-    ctx.fillRect(0, 0, 14, h);
+    ctx.fillRect(0, 0, 18, h);
 
     ctx.strokeStyle = bgHex;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.strokeRect(2, 2, w - 4, h - 4);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '600 22px sans-serif';
-    ctx.fillText(title, 28, 42);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 28px "Inter", "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(title, 34, 46, w - 58);
 
+    const badge = STATUS_BADGES[statusLabel] ?? statusLabel.toUpperCase();
     ctx.fillStyle = bgHex;
-    ctx.font = 'bold 16px monospace';
-    ctx.fillText(statusLabel.toUpperCase(), 28, 72);
+    ctx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(badge, 34, 84, w - 58);
   });
 }
 
@@ -288,6 +308,7 @@ export function TraceScene() {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
@@ -329,8 +350,17 @@ export function TraceScene() {
 
     // Chat card (left)
     const chatGeo = track(new THREE.BoxGeometry(3.5, 3, 0.18));
-    const chatTex = track(createChatTexture());
-    const chatFrontMat = track(new THREE.MeshStandardMaterial({ map: chatTex }));
+    const chatTex = track(createChatTexture(maxAnisotropy));
+    const chatFrontMat = track(
+      new THREE.MeshStandardMaterial({
+        map: chatTex,
+        emissive: 0xffffff,
+        emissiveMap: chatTex,
+        emissiveIntensity: 0.25,
+        roughness: 0.85,
+        metalness: 0,
+      }),
+    );
     const chatSideMat = track(
       new THREE.MeshStandardMaterial({ color: '#c4ebd3' }),
     );
@@ -386,7 +416,9 @@ export function TraceScene() {
     scannerGroup.add(beamMesh);
 
     const scannerLabelGeo = track(new THREE.PlaneGeometry(2.2, 0.55));
-    const scannerLabelTex = track(createLabelTexture('TraceBrief'));
+    const scannerLabelTex = track(
+      createLabelTexture('TraceBrief', maxAnisotropy),
+    );
     const scannerLabelMat = track(
       new THREE.MeshBasicMaterial({
         map: scannerLabelTex,
@@ -399,9 +431,16 @@ export function TraceScene() {
 
     // Brief board (right)
     const briefGeo = track(new THREE.BoxGeometry(3.5, 4.9, 0.16));
-    const briefTex = track(createBriefTexture());
+    const briefTex = track(createBriefTexture(maxAnisotropy));
     const briefFrontMat = track(
-      new THREE.MeshStandardMaterial({ map: briefTex }),
+      new THREE.MeshStandardMaterial({
+        map: briefTex,
+        emissive: 0xffffff,
+        emissiveMap: briefTex,
+        emissiveIntensity: 0.25,
+        roughness: 0.85,
+        metalness: 0,
+      }),
     );
     const briefSideMat = track(
       new THREE.MeshStandardMaterial({ color: '#0f172a' }),
@@ -419,7 +458,7 @@ export function TraceScene() {
 
     // Stamp ("✓ SCOPE AGREED")
     const stampGeo = track(new THREE.PlaneGeometry(2.7, 0.62));
-    const stampTex = track(createStampTexture());
+    const stampTex = track(createStampTexture(maxAnisotropy));
     const stampMat = track(
       new THREE.MeshBasicMaterial({
         map: stampTex,
@@ -439,13 +478,19 @@ export function TraceScene() {
 
     const cardEntries = CARDS.map((spec, idx) => {
       const greyTex = track(
-        createCardFaceTexture(spec.title, 'Pending scan', UNSCANNED_COLOR),
+        createCardFaceTexture(
+          spec.title,
+          'Pending scan',
+          UNSCANNED_COLOR,
+          maxAnisotropy,
+        ),
       );
       const statusTex = track(
         createCardFaceTexture(
           spec.title,
           spec.status,
           STATUS_COLORS[spec.status],
+          maxAnisotropy,
         ),
       );
       const answeredTex = spec.answer
@@ -454,12 +499,20 @@ export function TraceScene() {
               spec.answer,
               'Client answered',
               STATUS_COLORS.Confirmed,
+              maxAnisotropy,
             ),
           )
         : statusTex;
 
       const frontMat = track(
-        new THREE.MeshStandardMaterial({ map: greyTex }),
+        new THREE.MeshStandardMaterial({
+          map: greyTex,
+          emissive: 0xffffff,
+          emissiveMap: greyTex,
+          emissiveIntensity: 0.3,
+          roughness: 0.85,
+          metalness: 0,
+        }),
       );
       const mesh = new THREE.Mesh(cardGeo, [
         cardSideMat,
@@ -632,15 +685,18 @@ export function TraceScene() {
         if (flipProgress >= 0.5 && spec.answer) {
           if (frontMat.map !== answeredTex) {
             frontMat.map = answeredTex;
+            frontMat.emissiveMap = answeredTex;
             frontMat.needsUpdate = true;
           }
         } else if (progress >= 0.5) {
           if (frontMat.map !== statusTex) {
             frontMat.map = statusTex;
+            frontMat.emissiveMap = statusTex;
             frontMat.needsUpdate = true;
           }
         } else if (frontMat.map !== greyTex) {
           frontMat.map = greyTex;
+          frontMat.emissiveMap = greyTex;
           frontMat.needsUpdate = true;
         }
 
