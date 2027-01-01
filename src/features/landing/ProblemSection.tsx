@@ -9,7 +9,7 @@ const UNRESOLVED_QUESTIONS = [
   {
     index: '02',
     question: 'Which features are essential?',
-    detail: 'Separating must-have deliverables from nice-to-have assumptions.',
+    detail: 'Separating what was actually asked for from what was only implied.',
   },
   {
     index: '03',
@@ -24,7 +24,7 @@ const UNRESOLVED_QUESTIONS = [
   {
     index: '05',
     question: 'When is the project considered complete?',
-    detail: 'Clear acceptance boundaries protect both the developer and the client.',
+    detail: 'Agreed acceptance criteria protect both the developer and the client.',
   },
 ] as const;
 

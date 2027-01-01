@@ -69,7 +69,7 @@ describe('LandingPage', () => {
     renderLanding();
 
     fireEvent.click(
-      screen.getByRole('button', { name: /View bakery breakdown/i }),
+      screen.getByRole('button', { name: /Summary view/i }),
     );
     expect(screen.getByText('Website for my bakery')).toBeInTheDocument();
 

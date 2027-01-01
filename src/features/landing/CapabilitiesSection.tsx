@@ -19,8 +19,8 @@ const CAPABILITIES: ReadonlyArray<CapabilityItem> = [
     name: 'Evidence Review',
     headline: 'Every requirement checked against exact client words.',
     description:
-      'Split-screen inspection highlights verified character spans in the original request, separates Confirmed from Unclear and Missing, and keeps developer overrides auditable.',
-    annotation: 'Deterministic verification · Offset-accurate',
+      'Inspect every extracted requirement side-by-side with the original request. Confirmed items link to exact client quotes, while unclear or missing points stay clearly separated.',
+    annotation: 'Verified against exact client words',
     visual: 'review',
   },
   {
@@ -28,8 +28,8 @@ const CAPABILITIES: ReadonlyArray<CapabilityItem> = [
     name: 'Project Brief',
     headline: 'An editable deliverable that never hides uncertainty.',
     description:
-      'Generates grouped scope, unresolved items, exclusions, and an actionable checklist. Manual edits and checklist progress survive regeneration.',
-    annotation: 'Markdown copy · Safe sync',
+      'Generate a clean scope document with confirmed deliverables, open items, exclusions, and a working checklist—without losing your manual edits when requirements update.',
+    annotation: 'Editable scope · Preserves manual changes',
     visual: 'brief',
   },
   {
@@ -37,8 +37,8 @@ const CAPABILITIES: ReadonlyArray<CapabilityItem> = [
     name: 'Evidence Ledger',
     headline: 'Full provenance for every line in your scope.',
     description:
-      'Maps every brief statement to client evidence, developer additions, or application-generated clarifications—and surfaces unused request segments.',
-    annotation: 'Zero silent assumptions',
+      "Trace any line in your brief back to the client's original message, your own notes, or an unresolved gap—and spot any client sentences that were left out.",
+    annotation: 'Complete source history',
     visual: 'ledger',
   },
   {
@@ -46,17 +46,17 @@ const CAPABILITIES: ReadonlyArray<CapabilityItem> = [
     name: 'Five Questions',
     headline: 'Ask the five decisions that matter most.',
     description:
-      'Scores unresolved items deterministically across Effort, Timeline, Cost, and Dependency (0–12) so clients answer high-impact questions first.',
-    annotation: 'E + T + C + D priority engine',
+      'Rank unresolved decisions by how strongly they affect effort, timeline, cost, and dependencies—so your client answers the five highest-impact questions first.',
+    annotation: 'Prioritized by impact',
     visual: 'questions',
   },
   {
     number: '05',
     name: 'Client Answer Link',
-    headline: 'No-login client clarification with deterministic approval.',
+    headline: 'No-login client clarification with explicit approval.',
     description:
-      'Shares compressed questions via URL fragment, collects a portable reply code, and previews every proposed update for explicit developer approval.',
-    annotation: 'No-login · Explicit approval',
+      'Send a private question link that needs no account or login. Clients return a short reply code, and you preview every update before approving it into the brief.',
+    annotation: 'No client login · Explicit approval',
     visual: 'answer-link',
   },
 ];
@@ -77,7 +77,7 @@ export function CapabilitiesSection() {
         <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-10 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#5EEAD4]">
-              Product Capabilities
+              Inside TraceBrief
             </p>
             <h2
               id="capabilities-heading"

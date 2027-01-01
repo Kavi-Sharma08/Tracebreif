@@ -49,7 +49,8 @@ const CHAPTERS: ChapterDef[] = [
     title: 'Client Approval',
     tabLabel: '05 — Client Approval',
     boldLine: 'The client closes the gaps.',
-    description: 'Demo answers play by themselves. Tap to change them.',
+    description:
+      'Clients answer open questions directly—tap any option to see the brief update.',
   },
 ];
 
@@ -546,7 +547,7 @@ export function ScopeStory() {
     >
       <div ref={stickyRef} className="scope-story-sticky">
         <div className="scope-story-header">
-          <p className="scope-story-eyebrow">Interactive Storytelling</p>
+          <p className="scope-story-eyebrow">One request. Five steps to clarity.</p>
           <h2 id="story-chapters-heading" className="scope-story-heading">
             From scattered words to an approved blueprint.
           </h2>
@@ -614,7 +615,7 @@ export function ScopeStory() {
           >
             <div className="scope-story-panel-header">
               <span className="scope-story-panel-kicker">
-                Chapter {panelChapter.number} · {panelChapter.title}
+                {panelChapter.title}
               </span>
             </div>
 

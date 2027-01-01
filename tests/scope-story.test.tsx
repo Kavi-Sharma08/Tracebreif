@@ -223,7 +223,9 @@ describe('ScopeStory', () => {
 
     // Switches chapter immediately without exit delay
     fireEvent.click(screen.getByRole('tab', { name: /04 — The Blueprint/i }));
-    expect(screen.getByText('Chapter 04 · The Blueprint')).toBeInTheDocument();
+    expect(
+      screen.getByRole('tabpanel', { name: /04 — The Blueprint/i }),
+    ).toBeInTheDocument();
   });
 
   it('transitions smoothly from exiting to entering and handles rapid clicks', () => {
@@ -242,7 +244,7 @@ describe('ScopeStory', () => {
     });
 
     expect(
-      screen.getByText('Chapter 05 · Client Approval'),
+      screen.getByRole('tabpanel', { name: /05 — Client Approval/i }),
     ).toBeInTheDocument();
     expect(
       document.querySelector('.scope-story-stage-entering'),

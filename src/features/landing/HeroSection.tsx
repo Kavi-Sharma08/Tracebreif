@@ -40,11 +40,7 @@ export function HeroSection() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 lg:pt-2"
           >
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-mint">
-              The Scope Observatory · Nothing invented, dropped, or assumed
-            </p>
-
-            <h1 className="mt-5 font-display text-4xl font-normal leading-[1.06] tracking-tight text-surface sm:text-5xl lg:text-[3.75rem]">
+            <h1 className="font-display text-4xl font-normal leading-[1.06] tracking-tight text-surface sm:text-5xl lg:text-[3.75rem]">
               From vague requests
               <br />
               <span className="italic text-accent-mint">
@@ -105,8 +101,8 @@ export function HeroSection() {
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-surface/60">
                 {showBakeryExample
-                  ? 'Illustrative Request Breakdown'
-                  : 'Interactive Scope Engine'}
+                  ? 'Bakery request example'
+                  : 'See how clarity takes shape'}
               </span>
               <button
                 type="button"
@@ -114,7 +110,7 @@ export function HeroSection() {
                 className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-navy/80 px-2.5 py-1 font-mono text-[11px] text-accent-mint transition-colors hover:border-accent-mint/60"
               >
                 <Eye className="h-3 w-3" aria-hidden="true" />
-                {showBakeryExample ? 'View 3D Scope Engine' : 'View bakery breakdown'}
+                {showBakeryExample ? 'Interactive view' : 'Summary view'}
               </button>
             </div>
 

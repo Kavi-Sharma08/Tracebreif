@@ -20,8 +20,7 @@ export function LandingFooter() {
               </span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-surface/70">
-              Turn vague client requests into evidence-backed project briefs.
-              Nothing invented. Nothing dropped. Nothing silently assumed.
+              Evidence-backed project briefs from real client words.
             </p>
           </div>
 
@@ -52,7 +51,7 @@ export function LandingFooter() {
 
         <div className="mt-12 border-t border-white/10 pt-6">
           <p className="font-mono text-xs text-surface/50">
-            &copy; {currentYear} TraceBrief. Built for clear project scopes.
+            &copy; {currentYear} TraceBrief
           </p>
         </div>
       </div>

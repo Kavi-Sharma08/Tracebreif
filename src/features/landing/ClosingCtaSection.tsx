@@ -14,7 +14,7 @@ export function ClosingCtaSection() {
           className="mx-auto max-w-3xl text-center"
         >
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            The Scope Observatory
+            Start clearly
           </p>
           <h2 className="mt-5 font-display text-4xl font-normal leading-[1.1] text-ink sm:text-5xl">
             Good projects begin with clear decisions.
