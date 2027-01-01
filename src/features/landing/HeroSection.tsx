@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
-import { ScopeEngine } from '../scope-engine/ScopeEngine';
 import { RequestTransformationVisual } from './RequestTransformationVisual';
+
+const TraceScene = lazy(() =>
+  import('./TraceScene').then((m) => ({
+    default: m.TraceScene,
+  })),
+);
 
 const TECHNICAL_ANNOTATIONS = [
   'Evidence verified',
@@ -116,7 +121,17 @@ export function HeroSection() {
             {showBakeryExample ? (
               <RequestTransformationVisual />
             ) : (
-              <ScopeEngine chapter="blueprint" />
+              <Suspense
+                fallback={
+                  <div className="flex h-[520px] w-full items-center justify-center rounded-lg border border-slate-700/60 bg-[#0b1228] px-6 text-center">
+                    <p className="font-mono text-sm text-accent-mint">
+                      Paste → Trace → Review → Client answers
+                    </p>
+                  </div>
+                }
+              >
+                <TraceScene />
+              </Suspense>
             )}
           </motion.div>
         </div>
