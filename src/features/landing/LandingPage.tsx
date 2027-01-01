@@ -6,7 +6,7 @@ import { LandingFooter } from './LandingFooter';
 import { LandingNav } from './LandingNav';
 import { PrinciplesMarquee } from './PrinciplesMarquee';
 import { ProblemSection } from './ProblemSection';
-import { StoryChaptersSection } from './StoryChaptersSection';
+import { ScopeStory } from './ScopeStory';
 
 export function LandingPage() {
   return (
@@ -17,7 +17,7 @@ export function LandingPage() {
           <HeroSection />
           <PrinciplesMarquee />
           <ProblemSection />
-          <StoryChaptersSection />
+          <ScopeStory />
           <CapabilitiesSection />
           <ClosingCtaSection />
         </main>

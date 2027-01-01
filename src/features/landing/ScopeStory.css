@@ -1,0 +1,675 @@
+.scope-story-section {
+  position: relative;
+  min-height: 500vh;
+  background-color: #121c3a;
+  color: #f8fafc;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.scope-story-sticky {
+  position: sticky;
+  top: 70px;
+  height: calc(100vh - 80px);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-sizing: border-box;
+}
+
+.scope-story-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.scope-story-eyebrow {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #2dd4bf;
+}
+
+.scope-story-heading {
+  margin: 0;
+  font-family: var(--font-display, 'Newsreader', Georgia, serif);
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #f8fafc;
+}
+
+.scope-story-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.scope-story-tab {
+  appearance: none;
+  background: rgba(11, 19, 43, 0.75);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.scope-story-tab:hover {
+  border-color: rgba(45, 212, 191, 0.55);
+  color: #f8fafc;
+}
+
+.scope-story-tab:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+.scope-story-tab-active {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: #2dd4bf;
+  color: #2dd4bf;
+}
+
+.scope-story-progress-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.scope-story-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: #2dd4bf;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 80ms linear;
+}
+
+.scope-story-grid {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 1.25rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.scope-story-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.scope-story-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: rgba(11, 19, 43, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.scope-story-card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #e2e8f0;
+}
+
+.scope-story-card:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+.scope-story-card-active {
+  background: #0b132b;
+  border-color: #2dd4bf;
+  color: #f8fafc;
+}
+
+.scope-story-card-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.scope-story-card-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.scope-story-card-active .scope-story-card-num {
+  color: #2dd4bf;
+}
+
+.scope-story-card-title {
+  margin: 0;
+  font-family: var(--font-display, 'Newsreader', Georgia, serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: inherit;
+}
+
+.scope-story-card-body {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  animation: scopeStoryFadeSlide 220ms ease both;
+}
+
+.scope-story-card-bold {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.scope-story-card-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.scope-story-panel {
+  background: #0b132b;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.875rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.scope-story-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.75rem;
+}
+
+.scope-story-panel-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #2dd4bf;
+}
+
+.scope-story-panel-stage {
+  animation: scopeStoryFadeSlide 260ms ease both;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Chapter 01 — Request & Masking */
+.scope-story-chat-bubble {
+  background: #dcf8e6;
+  color: #0f172a;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  padding: 1.15rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.scope-story-phone-token {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  transition: background-color 350ms ease, color 350ms ease, letter-spacing 350ms ease;
+}
+
+.scope-story-phone-masked {
+  background: #0f172a;
+  color: #2dd4bf;
+  letter-spacing: 0.06em;
+}
+
+.scope-story-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scope-story-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #2dd4bf;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Chapter 02 — Evidence */
+.scope-story-evidence-text {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #e2e8f0;
+}
+
+.scope-story-phrase {
+  padding: 0.1rem 0.28rem;
+  border-radius: 0.3rem;
+  transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+}
+
+.scope-story-phrase-active-confirmed {
+  background: rgba(45, 212, 191, 0.24);
+  color: #5eead4;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.55);
+}
+
+.scope-story-phrase-active-unclear {
+  background: rgba(251, 191, 36, 0.24);
+  color: #fde68a;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.55);
+}
+
+.scope-story-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.scope-story-chip {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.scope-story-chip:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+.scope-story-chip-active-confirmed {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: #2dd4bf;
+  color: #5eead4;
+}
+
+.scope-story-chip-active-unclear {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+/* Chapter 03 — Decisions */
+.scope-story-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.scope-story-col {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.scope-story-col-title {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.scope-story-col-confirmed .scope-story-col-title {
+  color: #2dd4bf;
+}
+
+.scope-story-col-unclear .scope-story-col-title {
+  color: #fbbf24;
+}
+
+.scope-story-col-missing .scope-story-col-title {
+  color: #fb7185;
+}
+
+.scope-story-decision-item {
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  border: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.scope-story-decision-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scope-story-decision-confirmed {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.35);
+  color: #ccfbf1;
+}
+
+.scope-story-decision-unclear {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fef3c7;
+}
+
+.scope-story-decision-missing {
+  background: rgba(251, 113, 133, 0.12);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #ffe4e6;
+}
+
+/* Chapter 04 — Blueprint */
+.scope-story-blueprint-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.scope-story-blueprint-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.875rem;
+  align-items: center;
+}
+
+.scope-story-blueprint-row:last-child {
+  border-bottom: none;
+}
+
+.scope-story-blueprint-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.scope-story-blueprint-value {
+  color: #f8fafc;
+}
+
+.scope-story-blueprint-open {
+  color: #fbbf24;
+}
+
+.scope-story-blueprint-resolved {
+  color: #2dd4bf;
+  font-weight: 500;
+}
+
+.scope-story-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.scope-story-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  color: #e2e8f0;
+}
+
+.scope-story-check-box {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.25rem;
+  border: 1px solid #2dd4bf;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.scope-story-copy-btn {
+  align-self: flex-start;
+  appearance: none;
+  background: rgba(45, 212, 191, 0.14);
+  color: #2dd4bf;
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.scope-story-copy-btn:hover {
+  background: rgba(45, 212, 191, 0.24);
+  border-color: #2dd4bf;
+}
+
+.scope-story-copy-btn:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+/* Chapter 05 — Client Approval */
+.scope-story-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.scope-story-question-block {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.scope-story-question-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.scope-story-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.scope-story-option {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.45rem;
+  padding: 0.36rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.scope-story-option:hover {
+  border-color: rgba(45, 212, 191, 0.55);
+  color: #f8fafc;
+}
+
+.scope-story-option:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
+.scope-story-option-selected {
+  background: rgba(45, 212, 191, 0.18);
+  border-color: #2dd4bf;
+  color: #5eead4;
+  font-weight: 600;
+}
+
+.scope-story-option-uncertain {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: #fbbf24;
+  color: #fde68a;
+  font-weight: 600;
+}
+
+.scope-story-approval-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.scope-story-approve-btn {
+  appearance: none;
+  background: #2dd4bf;
+  color: #0b132b;
+  border: 1px solid #2dd4bf;
+  border-radius: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.scope-story-approve-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.scope-story-approve-btn:focus-visible {
+  outline: 2px solid #f8fafc;
+  outline-offset: 2px;
+}
+
+.scope-story-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid #2dd4bf;
+  border-radius: 0.4rem;
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  animation: scopeStoryFadeSlide 240ms ease both;
+}
+
+@keyframes scopeStoryFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .scope-story-sticky {
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+
+  .scope-story-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
+  }
+
+  .scope-story-cards {
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .scope-story-card {
+    display: none;
+  }
+
+  .scope-story-card-active {
+    display: block;
+  }
+
+  .scope-story-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope-story-progress-bar,
+  .scope-story-tab,
+  .scope-story-card,
+  .scope-story-phone-token,
+  .scope-story-phrase,
+  .scope-story-chip,
+  .scope-story-decision-item,
+  .scope-story-option,
+  .scope-story-approve-btn {
+    transition: none;
+  }
+
+  .scope-story-card-body,
+  .scope-story-panel-stage,
+  .scope-story-stamp {
+    animation: none;
+  }
+}
