@@ -44,7 +44,7 @@ describe('ReviewWorkspace interactions & persistence', () => {
     );
 
     // Restored from localStorage
-    expect(screen.getByText('Bakery Website')).toBeInTheDocument();
+    expect(screen.getAllByText('Bakery Website').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByTestId('highlighted-evidence')).toHaveTextContent(
       'website for my bakery',
     );

@@ -143,7 +143,7 @@ describe('RequestWorkspacePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Analyze request/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Bakery Website')).toBeInTheDocument();
+      expect(screen.getAllByText('Bakery Website').length).toBeGreaterThanOrEqual(1);
     });
 
     // Verify only masked text was sent to /api/analyze
@@ -208,7 +208,7 @@ describe('RequestWorkspacePage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => {
-      expect(screen.getByText('Portfolio Site')).toBeInTheDocument();
+      expect(screen.getAllByText('Portfolio Site').length).toBeGreaterThanOrEqual(1);
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -242,7 +242,7 @@ describe('RequestWorkspacePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Analyze request/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Bakery Website')).toBeInTheDocument();
+      expect(screen.getAllByText('Bakery Website').length).toBeGreaterThanOrEqual(1);
     });
 
     fireEvent.click(screen.getByRole('button', { name: /New request/i }));

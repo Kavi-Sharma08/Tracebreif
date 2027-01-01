@@ -9,7 +9,6 @@ import type {
   RequirementType,
 } from '../../../types';
 import { verifyEvidence } from '../lib/verifyEvidence';
-import { EvidenceVerificationVisual } from './EvidenceVerificationVisual';
 import { MissingDecisionsPanel } from './MissingDecisionsPanel';
 import { OriginalRequestPanel } from './OriginalRequestPanel';
 import { RequirementCard } from './RequirementCard';
@@ -19,6 +18,7 @@ type FilterTab = 'All' | RequirementStatus;
 interface ReviewWorkspaceProps {
   project: Project;
   focusedPointId?: string | null;
+  initialFilter?: FilterTab | null;
   onUpdateProject: (nextProject: Project) => void;
   onStartNewRequest: () => void;
 }
@@ -41,6 +41,7 @@ const REQUIREMENT_TYPES: ReadonlyArray<RequirementType> = [
 export function ReviewWorkspace({
   project,
   focusedPointId,
+  initialFilter,
   onUpdateProject,
   onStartNewRequest,
 }: ReviewWorkspaceProps) {
@@ -51,6 +52,7 @@ export function ReviewWorkspace({
       null,
   );
   const [activeTab, setActiveTab] = useState<FilterTab>(() => {
+    if (initialFilter) return initialFilter;
     if (!focusedPointId) return 'All';
     const target = project.points.find((p) => p.id === focusedPointId);
     return target?.status === 'Missing' ? 'Missing' : 'All';
@@ -221,24 +223,35 @@ export function ReviewWorkspace({
 
   return (
     <div className="space-y-6">
-      <EvidenceVerificationVisual
-        points={project.points}
-        selectedPoint={selectedPoint}
-        onSelectPoint={setSelectedId}
-      />
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-      {/* Left panel: Original Request */}
-      <div className="lg:col-span-5">
-        <OriginalRequestPanel
-          request={project.request}
-          projectType={project.projectType}
-          selectedPoint={selectedPoint}
-          onStartNewRequest={onStartNewRequest}
-        />
+      <div className="flex flex-col justify-between gap-2 border-b border-[#D8D2C8] pb-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
+            Annotated Manuscript
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-normal text-[#172338] sm:text-3xl">
+            Verify evidence &amp; classify scope
+          </h1>
+        </div>
+        <p className="font-mono text-[11px] text-[#647080]">
+          Select any highlighted phrase to inspect its quote and status.
+        </p>
       </div>
 
-      {/* Right panel: Requirement Review */}
-      <div className="space-y-6 lg:col-span-7">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Left panel: Annotated Manuscript */}
+        <div className="lg:col-span-6">
+          <OriginalRequestPanel
+            request={project.request}
+            projectType={project.projectType}
+            selectedPoint={selectedPoint}
+            allPoints={extractedPoints}
+            onSelectPoint={setSelectedId}
+            onStartNewRequest={onStartNewRequest}
+          />
+        </div>
+
+        {/* Right panel: Contextual Decision List & Missing Gaps */}
+        <div className="space-y-5 lg:col-span-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -255,10 +268,10 @@ export function ReviewWorkspace({
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab)}
                   className={cn(
-                    'rounded-md border px-3 py-1.5 font-mono text-xs transition-colors',
+                    'border px-3 py-1.5 font-mono text-xs transition-colors',
                     isActive
-                      ? 'border-midnight bg-midnight text-surface'
-                      : 'border-border bg-surface-elevated text-ink-muted hover:text-ink',
+                      ? 'border-[#10192B] bg-[#10192B] text-[#F8F6F0]'
+                      : 'border-[#D8D2C8] bg-[#F8F6F0] text-[#647080] hover:text-[#172338]',
                   )}
                 >
                   {tab} ({counts[tab]})

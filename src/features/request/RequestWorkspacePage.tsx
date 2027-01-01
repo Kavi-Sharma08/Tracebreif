@@ -122,6 +122,9 @@ export function RequestWorkspacePage() {
     useState<AnswerLinkStorageState>(() => loadAnswerLinkState());
   const [activeView, setActiveView] = useState<WorkspaceView>('review');
   const [focusedPointId, setFocusedPointId] = useState<string | null>(null);
+  const [reviewFilterOverride, setReviewFilterOverride] = useState<
+    'All' | 'Confirmed' | 'Unclear' | 'Missing' | null
+  >(null);
   const [originalRequest, setOriginalRequest] = useState<string>(
     () =>
       loadReviewProject()?.request ??
@@ -392,18 +395,53 @@ export function RequestWorkspacePage() {
     saveAnswerLinkState(nextLinkState);
   };
 
+  const confirmedRibbonCount = reviewProject
+    ? reviewProject.points.filter(
+        (p) => p.status === 'Confirmed' && !p.tags.includes('Excluded'),
+      ).length
+    : 0;
+  const unclearRibbonCount = reviewProject
+    ? reviewProject.points.filter(
+        (p) => p.status === 'Unclear' && !p.tags.includes('Excluded'),
+      ).length
+    : 0;
+  const missingRibbonCount = reviewProject
+    ? reviewProject.points.filter((p) => p.status === 'Missing').length
+    : 0;
+  const excludedRibbonCount = reviewProject
+    ? reviewProject.points.filter((p) => p.tags.includes('Excluded')).length
+    : 0;
+  const checklistDoneCount = briefData
+    ? briefData.checklist.filter((t) => t.completed).length
+    : 0;
+  const checklistTotalCount = briefData ? briefData.checklist.length : 0;
+
   return (
-    <div className="min-h-dvh bg-[#f9f8f4] text-[#0b132b]">
-      <header className="tb-no-print border-b border-[#cbd5e1] bg-[#0b132b] text-[#f9f8f4]">
+    <div
+      className={cn(
+        'min-h-dvh',
+        reviewProject
+          ? 'bg-[#F1EEE6] text-[#172338]'
+          : 'bg-[#f9f8f4] text-[#0b132b]',
+      )}
+    >
+      <header
+        className={cn(
+          'tb-no-print',
+          reviewProject
+            ? 'border-b border-[#1E2E48] bg-[#10192B] text-[#F8F6F0]'
+            : 'border-b border-[#cbd5e1] bg-[#0b132b] text-[#f9f8f4]',
+        )}
+      >
         <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-surface transition-colors hover:text-[#5eead4] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5eead4]"
+              className="inline-flex items-center gap-2 text-[#F8F6F0] transition-colors hover:text-[#70D9BA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#70D9BA]"
             >
               <span
                 aria-hidden="true"
-                className="grid h-6 w-6 place-items-center rounded border border-[#5eead4]/40 bg-navy font-mono text-[11px] font-medium text-[#5eead4]"
+                className="grid h-6 w-6 place-items-center rounded border border-[#70D9BA]/45 bg-[#17243A] font-mono text-[11px] font-medium text-[#70D9BA]"
               >
                 TB
               </span>
@@ -414,26 +452,36 @@ export function RequestWorkspacePage() {
             <span aria-hidden="true" className="text-white/25">
               /
             </span>
-            <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#5eead4]">
-              {!reviewProject
-                ? 'NEW SCOPE ANALYSIS · DRAFT'
-                : activeView === 'overview'
-                  ? 'Overview'
-                  : activeView === 'brief'
-                    ? 'Project Brief'
-                    : activeView === 'ledger'
-                      ? 'Evidence Ledger'
-                      : activeView === 'questions'
-                        ? 'Five Questions'
-                        : activeView === 'answer-link'
-                          ? 'Client Link'
-                          : 'Evidence Review'}
-            </span>
+            {!reviewProject ? (
+              <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#5eead4]">
+                NEW SCOPE ANALYSIS · DRAFT
+              </span>
+            ) : (
+              <div className="flex items-center gap-2">
+                <span className="font-display text-base text-[#F8F6F0]">
+                  {reviewProject.projectType || 'Project Scope'}
+                </span>
+                <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-[#70D9BA] sm:inline">
+                  ·{' '}
+                  {activeView === 'overview'
+                    ? 'Overview'
+                    : activeView === 'brief'
+                      ? 'Project Brief'
+                      : activeView === 'ledger'
+                        ? 'Evidence Ledger'
+                        : activeView === 'questions'
+                          ? 'Five Questions'
+                          : activeView === 'answer-link'
+                            ? 'Client Link'
+                            : 'Evidence Review'}
+                </span>
+              </div>
+            )}
           </div>
 
           <Link
             to="/"
-            className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-surface/80 transition-colors hover:text-[#5eead4]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[#9AA8BC] transition-colors hover:text-[#70D9BA]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to overview
@@ -441,16 +489,19 @@ export function RequestWorkspacePage() {
         </div>
 
         {reviewProject && (
-          <div className="border-t border-white/10 bg-navy/80">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-2">
+          <nav
+            aria-label="Workspace tabs"
+            className="border-t border-white/10 bg-[#17243A]"
+          >
+            <div className="mx-auto flex max-w-[1200px] items-center gap-1 overflow-x-auto px-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => setActiveView('overview')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-mono text-xs transition-colors',
                   activeView === 'overview'
-                    ? 'bg-accent text-white'
-                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                    ? 'border-[#70D9BA] text-[#F8F6F0]'
+                    : 'border-transparent text-[#9AA8BC] hover:text-[#F8F6F0]',
                 )}
               >
                 <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
@@ -458,12 +509,15 @@ export function RequestWorkspacePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveView('review')}
+                onClick={() => {
+                  setReviewFilterOverride(null);
+                  setActiveView('review');
+                }}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-mono text-xs transition-colors',
                   activeView === 'review'
-                    ? 'bg-accent text-white'
-                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                    ? 'border-[#70D9BA] text-[#F8F6F0]'
+                    : 'border-transparent text-[#9AA8BC] hover:text-[#F8F6F0]',
                 )}
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -473,10 +527,10 @@ export function RequestWorkspacePage() {
                 type="button"
                 onClick={handleOpenBrief}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-mono text-xs transition-colors',
                   activeView === 'brief'
-                    ? 'bg-accent text-white'
-                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                    ? 'border-[#70D9BA] text-[#F8F6F0]'
+                    : 'border-transparent text-[#9AA8BC] hover:text-[#F8F6F0]',
                 )}
               >
                 <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -486,10 +540,10 @@ export function RequestWorkspacePage() {
                 type="button"
                 onClick={() => setActiveView('ledger')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-mono text-xs transition-colors',
                   activeView === 'ledger'
-                    ? 'bg-accent text-white'
-                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                    ? 'border-[#70D9BA] text-[#F8F6F0]'
+                    : 'border-transparent text-[#9AA8BC] hover:text-[#F8F6F0]',
                 )}
               >
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
@@ -499,10 +553,10 @@ export function RequestWorkspacePage() {
                 type="button"
                 onClick={handleOpenQuestions}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-mono text-xs transition-colors',
                   activeView === 'questions'
-                    ? 'bg-accent text-white'
-                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                    ? 'border-[#70D9BA] text-[#F8F6F0]'
+                    : 'border-transparent text-[#9AA8BC] hover:text-[#F8F6F0]',
                 )}
               >
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -512,19 +566,101 @@ export function RequestWorkspacePage() {
                 type="button"
                 onClick={handleOpenAnswerLink}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-mono text-xs transition-colors',
                   activeView === 'answer-link'
-                    ? 'bg-accent text-white'
-                    : 'text-surface/75 hover:bg-white/10 hover:text-surface',
+                    ? 'border-[#70D9BA] text-[#F8F6F0]'
+                    : 'border-transparent text-[#9AA8BC] hover:text-[#F8F6F0]',
                 )}
               >
                 <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Client Link
               </button>
             </div>
-          </div>
+          </nav>
         )}
       </header>
+
+      {reviewProject && (
+        <div
+          aria-label="Global scope status ribbon"
+          className="tb-no-print border-b border-[#D8D2C8] bg-[#F8F6F0]"
+        >
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 font-mono text-[11px] text-[#647080] sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setReviewFilterOverride('Confirmed');
+                  setActiveView('review');
+                }}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#172338]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#70D9BA]" aria-hidden="true" />
+                <span>Confirmed</span>
+                <strong className="font-semibold text-[#172338]">
+                  {confirmedRibbonCount}
+                </strong>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setReviewFilterOverride('Unclear');
+                  setActiveView('review');
+                }}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#172338]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#F4C16B]" aria-hidden="true" />
+                <span>Unclear</span>
+                <strong className="font-semibold text-[#172338]">
+                  {unclearRibbonCount}
+                </strong>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setReviewFilterOverride('Missing');
+                  setActiveView('review');
+                }}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#172338]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#F18D83]" aria-hidden="true" />
+                <span>Missing</span>
+                <strong className="font-semibold text-[#172338]">
+                  {missingRibbonCount}
+                </strong>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setReviewFilterOverride('All');
+                  setActiveView('review');
+                }}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#172338]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#B7A6ED]" aria-hidden="true" />
+                <span>Excluded</span>
+                <strong className="font-semibold text-[#172338]">
+                  {excludedRibbonCount}
+                </strong>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOpenBrief}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#172338]"
+            >
+              <span>Checklist</span>
+              <strong className="font-semibold text-[#172338]">
+                {briefData ? `${checklistDoneCount}/${checklistTotalCount}` : 'Ready'}
+              </strong>
+            </button>
+          </div>
+        </div>
+      )}
 
       <main
         className={cn(
@@ -621,9 +757,10 @@ export function RequestWorkspacePage() {
           </Suspense>
         ) : (
           <ReviewWorkspace
-            key={focusedPointId ?? 'default'}
+            key={`${focusedPointId ?? 'default'}-${reviewFilterOverride ?? 'none'}`}
             project={reviewProject}
             focusedPointId={focusedPointId}
+            initialFilter={reviewFilterOverride}
             onUpdateProject={handleUpdateProject}
             onStartNewRequest={handleStartNewRequest}
           />

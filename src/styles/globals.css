@@ -45,6 +45,20 @@
   --tb-status-unclear: #b45309;
   --tb-status-missing: #be123c;
 
+  /* Evidence Workbench tokens */
+  --wb-navy: #10192b;
+  --wb-navy-secondary: #17243a;
+  --wb-nav-muted: #9aa8bc;
+  --wb-parchment: #f1eee6;
+  --wb-elevated: #f8f6f0;
+  --wb-ink: #172338;
+  --wb-ink-muted: #647080;
+  --wb-separator: #d8d2c8;
+  --wb-confirmed: #70d9ba;
+  --wb-unclear: #f4c16b;
+  --wb-missing: #f18d83;
+  --wb-excluded: #b7a6ed;
+
   /* Typography */
   --tb-font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --tb-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

@@ -56,7 +56,7 @@ export function ProjectChecklist({
   return (
     <section
       aria-labelledby="project-checklist-heading"
-      className="rounded-lg border border-border bg-surface-elevated p-5 sm:p-6"
+      className="border border-[#D8D2C8] bg-[#F8F6F0] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
         {editingHeading ? (

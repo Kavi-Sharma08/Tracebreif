@@ -28,15 +28,15 @@ export function AnswerLinkWorkspace({
   onApplyApproved,
 }: AnswerLinkWorkspaceProps) {
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-          Client Answer Link
+    <div className="space-y-8">
+      <div className="border-b border-[#D8D2C8] pb-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
+          Share Studio &amp; Reply Reconciliation
         </p>
-        <h1 className="mt-1.5 font-display text-3xl font-normal text-ink sm:text-4xl">
+        <h1 className="mt-1.5 font-display text-3xl font-normal text-[#172338] sm:text-4xl">
           Share questions &amp; import client answers
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-muted">
+        <p className="mt-2 max-w-2xl text-sm text-[#647080]">
           Send a no-login link with your prioritized questions, then import and
           approve the client&apos;s reply code before any scope changes apply.
         </p>

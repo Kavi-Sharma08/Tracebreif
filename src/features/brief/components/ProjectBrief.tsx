@@ -8,7 +8,6 @@ import { BriefSection } from './BriefSection';
 import { BriefToolbar } from './BriefToolbar';
 import { ProjectBriefPrintView } from './ProjectBriefPrintView';
 import { ProjectChecklist } from './ProjectChecklist';
-import { ScopeBlueprintVisual } from './ScopeBlueprintVisual';
 
 function buildPdfTitle(projectTitle: string): string {
   const sanitized = projectTitle
@@ -149,13 +148,11 @@ export function ProjectBrief({
           onBackToReview={onBackToReview}
         />
 
-        <ScopeBlueprintVisual brief={brief} />
-
-      {/* Project Overview */}
-      <section className="rounded-lg border border-border bg-surface-elevated p-5 sm:p-7">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-          {brief.sectionHeadings.overview}
-        </p>
+        {/* Living Scope Document */}
+        <section className="border border-[#D8D2C8] bg-[#F8F6F0] p-6 sm:p-8">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
+            01 · {brief.sectionHeadings.overview}
+          </p>
 
         {editingTitle ? (
           <form onSubmit={handleSaveTitle} className="mt-2 flex flex-wrap gap-2">

@@ -76,15 +76,15 @@ export function EvidenceLedger({
     : null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
+    <div className="space-y-8">
+      <div className="border-b border-[#D8D2C8] pb-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
           Evidence Ledger
         </p>
-        <h1 className="mt-1.5 font-display text-3xl font-normal text-ink sm:text-4xl">
+        <h1 className="mt-1.5 font-display text-3xl font-normal text-[#172338] sm:text-4xl">
           Provenance of every brief statement
         </h1>
-        <p className="mt-2 text-sm text-ink-muted">
+        <p className="mt-2 text-sm text-[#647080]">
           Verify where each statement originated, inspect supporting client
           quotes in context, and review unused request content.
         </p>
@@ -110,7 +110,7 @@ export function EvidenceLedger({
 
         <div className="space-y-6 lg:col-span-7">
           {/* Filters */}
-          <div className="space-y-3 rounded-lg border border-border bg-surface-elevated p-4">
+          <div className="space-y-3 border border-[#D8D2C8] bg-[#F8F6F0] p-4">
             <div
               role="group"
               aria-label="Filter by source category"
@@ -123,10 +123,10 @@ export function EvidenceLedger({
                   aria-pressed={sourceFilter === f.key}
                   onClick={() => setSourceFilter(f.key)}
                   className={cn(
-                    'rounded border px-2.5 py-1 font-mono text-xs transition-colors',
+                    'border px-2.5 py-1 font-mono text-xs transition-colors',
                     sourceFilter === f.key
-                      ? 'border-midnight bg-midnight text-surface'
-                      : 'border-border bg-surface text-ink-muted hover:text-ink',
+                      ? 'border-[#10192B] bg-[#10192B] text-[#F8F6F0]'
+                      : 'border-[#D8D2C8] bg-[#F1EEE6] text-[#647080] hover:text-[#172338]',
                   )}
                 >
                   {f.label}

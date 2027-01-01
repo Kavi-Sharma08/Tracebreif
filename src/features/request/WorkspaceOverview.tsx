@@ -17,11 +17,48 @@ interface WorkspaceOverviewProps {
   onInspectInReview: (pointId: string) => void;
 }
 
-const NODE_STYLE: Record<RequirementPoint['status'], string> = {
-  Confirmed: 'border-accent-mint/50 bg-accent-mint/10 text-accent-mint',
-  Unclear: 'border-amber-400/50 bg-amber-400/10 text-amber-300',
-  Missing: 'border-coral/50 bg-coral/10 text-coral',
-};
+const LANE_CONFIG: ReadonlyArray<{
+  key: 'Confirmed' | 'Unclear' | 'Missing' | 'Excluded';
+  label: string;
+  dotColor: string;
+  nodeClass: string;
+}> = [
+  {
+    key: 'Confirmed',
+    label: 'Confirmed',
+    dotColor: 'bg-[#70D9BA]',
+    nodeClass:
+      'border-[#70D9BA]/60 bg-[#F8F6F0] text-[#172338] hover:border-[#0f766e]',
+  },
+  {
+    key: 'Unclear',
+    label: 'Unclear',
+    dotColor: 'bg-[#F4C16B]',
+    nodeClass:
+      'border-[#F4C16B]/70 bg-[#F8F6F0] text-[#172338] hover:border-[#b45309]',
+  },
+  {
+    key: 'Missing',
+    label: 'Missing',
+    dotColor: 'bg-[#F18D83]',
+    nodeClass:
+      'border-dashed border-[#F18D83] bg-[#F8F6F0] text-[#172338] hover:border-[#be123c]',
+  },
+  {
+    key: 'Excluded',
+    label: 'Excluded',
+    dotColor: 'bg-[#B7A6ED]',
+    nodeClass:
+      'border-[#B7A6ED]/70 bg-[#F8F6F0] text-[#647080] line-through hover:text-[#172338]',
+  },
+];
+
+function getPointLane(
+  point: RequirementPoint,
+): 'Confirmed' | 'Unclear' | 'Missing' | 'Excluded' {
+  if (point.tags.includes('Excluded')) return 'Excluded';
+  return point.status;
+}
 
 export function WorkspaceOverview({
   project,
@@ -60,174 +97,167 @@ export function WorkspaceOverview({
     {
       view: 'review' as const,
       label: 'Evidence Review',
-      desc: 'Verify quotes & classify requirements',
+      desc: 'Annotate original words & verify quotes',
       Icon: FileText,
     },
     {
       view: 'brief' as const,
       label: 'Project Brief',
-      desc: 'Edit scope & checklist deliverable',
+      desc: 'Living scope document & checklist',
       Icon: FileCheck2,
     },
     {
       view: 'ledger' as const,
       label: 'Evidence Ledger',
-      desc: 'Inspect provenance & unused text',
+      desc: 'Trace provenance & unused text',
       Icon: Shield,
     },
     {
       view: 'questions' as const,
       label: 'Five Questions',
-      desc: 'Prioritize client clarifications',
+      desc: 'Prioritized clarification queue',
       Icon: HelpCircle,
     },
     {
       view: 'answer-link' as const,
       label: 'Client Link',
-      desc: 'Share link & import reply code',
+      desc: 'Share questions & import replies',
       Icon: Link2,
     },
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
+    <div className="space-y-10">
+      {/* Editorial Header */}
+      <header className="flex flex-col justify-between gap-6 border-b border-[#D8D2C8] pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-            Workspace Overview
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#0f766e]">
+            Scope Map
           </p>
-          <h1 className="mt-1.5 font-display text-3xl font-normal text-ink sm:text-4xl">
+          <h1 className="mt-1.5 font-display text-3xl font-normal text-[#172338] sm:text-4xl">
             {project.projectType || 'Project Scope'}
           </h1>
           {project.edits.updatedAt && (
-            <p className="mt-1.5 font-mono text-xs text-ink-subtle">
-              Last updated:{' '}
-              {new Date(project.edits.updatedAt).toLocaleString()}
+            <p className="mt-1.5 font-mono text-[11px] text-[#647080]">
+              Last updated {new Date(project.edits.updatedAt).toLocaleString()}
             </p>
           )}
         </div>
 
-        <div className="w-full max-w-xs">
-          <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
+        <div className="w-full max-w-xs space-y-2">
+          <div className="flex items-center justify-between font-mono text-xs text-[#647080]">
             <span>Scope resolution</span>
-            <span>
+            <span className="font-medium text-[#172338]">
               {resolvedCount} / {totalActionable} ({progressPct}%)
             </span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#D8D2C8]">
             <div
-              className="h-full bg-accent transition-all duration-300"
+              className="h-full bg-[#0f766e] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
+          <p className="font-mono text-[11px] text-[#647080]">
+            {confirmedCount} confirmed · {unclearCount} unclear · {missingCount}{' '}
+            missing · {excludedCount} excluded
+          </p>
         </div>
-      </div>
+      </header>
 
-      {/* Real-data metrics */}
-      <dl className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-surface-elevated sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="px-4 py-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-            Confirmed
-          </dt>
-          <dd className="mt-1 font-display text-3xl text-accent">
-            {confirmedCount}
-          </dd>
-        </div>
-        <div className="px-4 py-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-            Unclear
-          </dt>
-          <dd className="mt-1 font-display text-3xl text-amber-700">
-            {unclearCount}
-          </dd>
-        </div>
-        <div className="px-4 py-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-            Missing
-          </dt>
-          <dd className="mt-1 font-display text-3xl text-rose-700">
-            {missingCount}
-          </dd>
-        </div>
-        <div className="px-4 py-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-            Excluded
-          </dt>
-          <dd className="mt-1 font-display text-3xl text-ink-muted">
-            {excludedCount}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        {/* Data-driven Scope Matrix (replaces repeated 3D canvas) */}
+      {/* Main two-column editorial landscape */}
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        {/* Left: Scope Decision Matrix (Lanes) */}
         <section
           aria-label="Scope decision matrix"
-          className="rounded-lg border border-border bg-midnight p-5 text-surface lg:col-span-6"
+          className="space-y-6 lg:col-span-7"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-accent-mint">
+          <div className="flex items-baseline justify-between border-b border-[#D8D2C8] pb-2.5">
+            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-[#172338]">
               Scope Decision Matrix
             </h2>
-            <span className="font-mono text-[11px] text-surface/60">
+            <span className="font-mono text-[11px] text-[#647080]">
               {project.points.length} tracked points
             </span>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {project.points.map((point) => {
-              const isExcluded = point.tags.includes('Excluded');
+          <div className="divide-y divide-[#D8D2C8]">
+            {LANE_CONFIG.map((lane) => {
+              const lanePoints = project.points.filter(
+                (p) => getPointLane(p) === lane.key,
+              );
               return (
-                <button
-                  key={point.id}
-                  type="button"
-                  onClick={() => onInspectInReview(point.id)}
-                  className={cn(
-                    'inline-flex items-center gap-2 rounded border px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors hover:bg-white/10',
-                    isExcluded
-                      ? 'border-white/20 bg-white/5 text-surface/65 line-through'
-                      : NODE_STYLE[point.status],
+                <div key={lane.key} className="py-4 first:pt-0">
+                  <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#647080]">
+                    <span
+                      className={cn('h-2 w-2 rounded-full', lane.dotColor)}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {lane.label} ({lanePoints.length})
+                    </span>
+                  </div>
+
+                  {lanePoints.length === 0 ? (
+                    <p className="mt-2 text-xs italic text-[#647080]">
+                      No items in this lane.
+                    </p>
+                  ) : (
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {lanePoints.map((point) => (
+                        <button
+                          key={point.id}
+                          type="button"
+                          onClick={() => onInspectInReview(point.id)}
+                          className={cn(
+                            'inline-flex items-center gap-2 rounded border px-3 py-1.5 text-left font-mono text-[11px] transition-colors',
+                            lane.nodeClass,
+                          )}
+                        >
+                          <span>{point.decision}</span>
+                          <span className="text-[#647080]">[{point.source}]</span>
+                        </button>
+                      ))}
+                    </div>
                   )}
-                >
-                  <span>{point.decision}</span>
-                  <span className="opacity-70">[{point.source}]</span>
-                </button>
+                </div>
               );
             })}
           </div>
-
-          <p className="mt-4 border-t border-white/10 pt-3 font-mono text-[11px] text-surface/60">
-            Click any requirement node to inspect its evidence in Evidence Review.
-          </p>
         </section>
 
-        {/* Unresolved decisions & quick links */}
-        <div className="space-y-6 lg:col-span-6">
-          <section className="rounded-lg border border-border bg-surface-elevated p-5">
-            <h2 className="font-display text-xl font-normal text-ink">
+        {/* Right: Unresolved Decisions & Workbench Navigation */}
+        <div className="space-y-8 border-t border-[#D8D2C8] pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <section aria-labelledby="overview-unresolved-heading">
+            <h2
+              id="overview-unresolved-heading"
+              className="font-display text-xl font-normal text-[#172338]"
+            >
               Unresolved decisions ({unresolvedDecisions.length})
             </h2>
+
             {unresolvedDecisions.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-muted">
+              <p className="mt-2 text-sm text-[#647080]">
                 All extracted decisions are resolved.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-border">
+              <ul className="mt-3 divide-y divide-[#D8D2C8] border-t border-[#D8D2C8]">
                 {unresolvedDecisions.map((item) => (
                   <li
                     key={item.id}
-                    className="flex items-center justify-between gap-3 py-2.5"
+                    className="flex items-start justify-between gap-3 py-3"
                   >
                     <div>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#647080]">
                         {item.status} · {item.type}
                       </span>
-                      <p className="text-sm text-ink">{item.decision}</p>
+                      <p className="mt-0.5 text-sm text-[#172338]">
+                        {item.decision}
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onInspectInReview(item.id)}
-                      className="shrink-0 font-mono text-xs text-accent hover:underline"
+                      className="shrink-0 font-mono text-xs text-[#0f766e] hover:underline"
                     >
                       Inspect
                     </button>
@@ -237,35 +267,40 @@ export function WorkspaceOverview({
             )}
           </section>
 
-          <nav
-            aria-label="Workspace quick navigation"
-            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-          >
-            {quickActions.map(({ view, label, desc, Icon }) => (
-              <button
-                key={view}
-                type="button"
-                onClick={() => onNavigate(view)}
-                className="flex items-start justify-between gap-3 rounded-lg border border-border bg-surface-elevated p-3.5 text-left transition-colors hover:border-accent"
-              >
-                <div className="flex items-start gap-2.5">
-                  <Icon
-                    className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <span className="block text-sm font-medium text-ink">
-                      {label}
-                    </span>
-                    <span className="block text-xs text-ink-muted">{desc}</span>
-                  </div>
-                </div>
-                <ArrowRight
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-subtle"
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
+          <nav aria-label="Workspace quick navigation" className="space-y-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#647080]">
+              Workbench Instruments
+            </p>
+            <ul className="divide-y divide-[#D8D2C8] border-y border-[#D8D2C8]">
+              {quickActions.map(({ view, label, desc, Icon }) => (
+                <li key={view}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(view)}
+                    className="flex w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-[#F8F6F0]"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon
+                        className="h-4 w-4 shrink-0 text-[#0f766e]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <span className="block text-sm font-medium text-[#172338]">
+                          {label}
+                        </span>
+                        <span className="block text-xs text-[#647080]">
+                          {desc}
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-[#647080]"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
       </div>
