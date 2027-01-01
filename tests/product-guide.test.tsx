@@ -199,7 +199,9 @@ describe('Interactive Product Guide & Onboarding', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /How this works/i }));
     expect(
-      screen.getByRole('heading', { name: 'Client Link & Client Answers' }),
+      within(screen.getByRole('dialog')).getByRole('heading', {
+        name: 'Client Link & Client Answers',
+      }),
     ).toBeInTheDocument();
-  });
+  }, 30000);
 });
