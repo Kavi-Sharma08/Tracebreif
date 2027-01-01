@@ -37,7 +37,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     seedReview();
 
     const { unmount } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -70,7 +70,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     // Simulate page refresh
     unmount();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -89,7 +89,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     seedReview();
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -129,7 +129,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -178,7 +178,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     saveReviewProject(project);
 
     const { unmount } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -267,7 +267,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     // 4. Refresh page and reopen Project Brief -> latest synchronized state persists
     unmount();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -297,7 +297,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -340,7 +340,7 @@ describe('ProjectBrief workspace UI & persistence', () => {
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );

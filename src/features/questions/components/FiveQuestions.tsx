@@ -6,6 +6,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  X,
 } from 'lucide-react';
 import { createId } from '../../../lib/utils';
 import { ContextualHelpButton } from '../../guide/ContextualHelpButton';
@@ -26,6 +27,7 @@ import type {
 import { OtherQuestions } from './OtherQuestions';
 import { PrioritySpectrumVisual } from './PrioritySpectrumVisual';
 import { QuestionCard } from './QuestionCard';
+import { deduplicateOptions } from '../lib/optionUtils';
 
 interface FiveQuestionsProps {
   project: Project;
@@ -54,7 +56,7 @@ export function FiveQuestions({
   const [showAddForm, setShowAddForm] = useState(false);
   const [newText, setNewText] = useState('');
   const [newWhy, setNewWhy] = useState('');
-  const [newOptions, setNewOptions] = useState('');
+  const [newOptions, setNewOptions] = useState<string[]>(['']);
   const [newScores, setNewScores] = useState<PriorityScores>({
     effort: 2,
     timeline: 2,
@@ -131,10 +133,7 @@ export function FiveQuestions({
     e.preventDefault();
     if (!newText.trim()) return;
 
-    const options = newOptions
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
+    const options = deduplicateOptions(newOptions);
     const totalScore = calculateTotalScore(newScores);
 
     const custom: PrioritizedQuestion = {
@@ -156,7 +155,7 @@ export function FiveQuestions({
     commitQuestions([...data.questions, custom], data.hasManualOrder);
     setNewText('');
     setNewWhy('');
-    setNewOptions('');
+    setNewOptions(['']);
     setShowAddForm(false);
   };
 
@@ -328,21 +327,52 @@ export function FiveQuestions({
               className="mt-1 w-full rounded border border-border bg-surface px-3 py-1.5 text-sm text-ink"
             />
           </div>
-          <div>
-            <label
-              htmlFor="custom-q-options"
-              className="block font-mono text-[11px] text-ink-muted"
-            >
-              Answer options (one per line)
-            </label>
-            <textarea
-              id="custom-q-options"
-              rows={2}
-              placeholder="Yes, I own it&#10;No, please register one&#10;Not sure yet"
-              value={newOptions}
-              onChange={(e) => setNewOptions(e.target.value)}
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-1.5 text-sm text-ink"
-            />
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] text-ink-muted">
+                Answer options
+              </span>
+              <button
+                type="button"
+                onClick={() => setNewOptions((prev) => [...prev, ''])}
+                className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 font-mono text-[11px] text-accent hover:border-accent"
+              >
+                <Plus className="h-3 w-3" aria-hidden="true" />
+                Add option
+              </button>
+            </div>
+            {newOptions.map((opt, idx) => (
+              <div key={idx} className="flex items-center gap-1.5">
+                <span className="w-16 shrink-0 font-mono text-[11px] text-ink-muted">
+                  Option {idx + 1}
+                </span>
+                <input
+                  type="text"
+                  aria-label={`Custom option ${idx + 1}`}
+                  placeholder={`Option ${idx + 1}`}
+                  value={opt}
+                  onChange={(e) =>
+                    setNewOptions((prev) =>
+                      prev.map((v, i) => (i === idx ? e.target.value : v)),
+                    )
+                  }
+                  className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-1.5 text-sm text-ink"
+                />
+                <button
+                  type="button"
+                  aria-label={`Remove custom option ${idx + 1}`}
+                  onClick={() =>
+                    setNewOptions((prev) => {
+                      const next = prev.filter((_, i) => i !== idx);
+                      return next.length > 0 ? next : [''];
+                    })
+                  }
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded border border-border text-ink-muted hover:border-rose-300 hover:text-rose-900"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(

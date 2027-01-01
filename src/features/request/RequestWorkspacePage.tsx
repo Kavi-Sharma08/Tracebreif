@@ -1,5 +1,5 @@
-import { Suspense, lazy, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Suspense, lazy, useCallback, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, BookOpen, FileCheck2, FileText, HelpCircle, LayoutDashboard, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
@@ -110,6 +110,39 @@ type WorkspaceView =
   | 'questions'
   | 'answer-link';
 
+export type WorkspaceTabParam =
+  | 'overview'
+  | 'evidence-review'
+  | 'project-brief'
+  | 'evidence-ledger'
+  | 'five-questions'
+  | 'client-link';
+
+const TAB_TO_VIEW: Record<WorkspaceTabParam, WorkspaceView> = {
+  overview: 'overview',
+  'evidence-review': 'review',
+  'project-brief': 'brief',
+  'evidence-ledger': 'ledger',
+  'five-questions': 'questions',
+  'client-link': 'answer-link',
+};
+
+const VIEW_TO_TAB: Record<WorkspaceView, WorkspaceTabParam> = {
+  overview: 'overview',
+  review: 'evidence-review',
+  brief: 'project-brief',
+  ledger: 'evidence-ledger',
+  questions: 'five-questions',
+  'answer-link': 'client-link',
+};
+
+function parseTabParam(raw: string | null): WorkspaceTabParam {
+  if (raw && raw in TAB_TO_VIEW) {
+    return raw as WorkspaceTabParam;
+  }
+  return 'overview';
+}
+
 export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
     loadReviewProject(),
@@ -128,7 +161,25 @@ export function RequestWorkspacePage() {
     useState<QuestionsWorkspaceData | null>(() => loadQuestionsWorkspace());
   const [answerLinkState, setAnswerLinkState] =
     useState<AnswerLinkStorageState>(() => loadAnswerLinkState());
-  const [activeView, setActiveView] = useState<WorkspaceView>('review');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTabParam = parseTabParam(searchParams.get('tab'));
+  const activeView = TAB_TO_VIEW[activeTabParam];
+
+  const setActiveView = useCallback(
+    (nextView: WorkspaceView, replace = false) => {
+      const nextTab = VIEW_TO_TAB[nextView];
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('tab', nextTab);
+          return next;
+        },
+        { replace },
+      );
+    },
+    [setSearchParams],
+  );
+
   const [focusedPointId, setFocusedPointId] = useState<string | null>(null);
   const [reviewFilterOverride, setReviewFilterOverride] = useState<
     'All' | 'Confirmed' | 'Unclear' | 'Missing' | null
@@ -429,6 +480,18 @@ export function RequestWorkspacePage() {
     setAnswerLinkState(nextLinkState);
     saveAnswerLinkState(nextLinkState);
   };
+
+  const effectiveBriefData =
+    briefData ??
+    (reviewProject && activeView === 'brief'
+      ? buildProjectBrief(reviewProject)
+      : null);
+
+  const effectiveQuestionsData =
+    questionsData ??
+    (reviewProject && activeView === 'questions'
+      ? generateQuestionsWorkspace(reviewProject)
+      : null);
 
   const confirmedRibbonCount = reviewProject
     ? reviewProject.points.filter(
@@ -761,11 +824,11 @@ export function RequestWorkspacePage() {
               onInspectInReview={handleInspectInReview}
             />
           </Suspense>
-        ) : activeView === 'brief' && briefData ? (
+        ) : activeView === 'brief' && effectiveBriefData ? (
           <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading brief…</p>}>
             <ProjectBrief
               project={reviewProject}
-              brief={briefData}
+              brief={effectiveBriefData}
               onUpdateBrief={handleUpdateBrief}
               onBackToReview={() => setActiveView('review')}
               onOpenGuideStep={handleOpenGuideStep}
@@ -781,12 +844,12 @@ export function RequestWorkspacePage() {
               onOpenGuideStep={handleOpenGuideStep}
             />
           </Suspense>
-        ) : activeView === 'questions' && questionsData ? (
+        ) : activeView === 'questions' && effectiveQuestionsData ? (
           <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading questions…</p>}>
             <FiveQuestions
               project={reviewProject}
-              data={questionsData}
-              isOutdated={isQuestionsOutdated(questionsData, reviewProject)}
+              data={effectiveQuestionsData}
+              isOutdated={isQuestionsOutdated(effectiveQuestionsData, reviewProject)}
               onUpdateData={handleUpdateQuestions}
               onRefreshQuestions={handleRefreshQuestions}
               onResetAutomaticRanking={handleResetAutomaticRanking}

@@ -6,9 +6,11 @@ import {
   Edit3,
   Eye,
   Link2,
-  ShieldAlert,
+  Plus,
+  X,
 } from 'lucide-react';
 import { cn, createId } from '../../../lib/utils';
+import { deduplicateOptions } from '../../questions/lib/optionUtils';
 import type { PrioritizedQuestion } from '../../questions/types';
 import { buildShareUrl, encodeQuestionSet } from '../lib/questionSetCodec';
 import {
@@ -38,7 +40,7 @@ export function ShareQuestions({
   >({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editWording, setEditWording] = useState('');
-  const [editOptions, setEditOptions] = useState('');
+  const [editOptions, setEditOptions] = useState<string[]>(['']);
   const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
@@ -63,10 +65,7 @@ export function ShareQuestions({
       ...prev,
       [id]: {
         text: editWording.trim(),
-        options: editOptions
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean),
+        options: deduplicateOptions(editOptions),
       },
     }));
     setEditingId(null);
@@ -181,18 +180,6 @@ export function ShareQuestions({
         </button>
       </div>
 
-      {/* Transparency notice */}
-      <div className="mt-4 flex items-start gap-2 rounded-md border border-border bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
-        <ShieldAlert
-          className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
-          aria-hidden="true"
-        />
-        <span>
-          Anyone who possesses the shareable link can read its encoded
-          client-facing questions. URL compression is not encryption.
-        </span>
-      </div>
-
       {availableQuestions.length === 0 ? (
         <p className="mt-4 text-sm text-ink-muted">
           No unresolved questions available to share.
@@ -232,7 +219,9 @@ export function ShareQuestions({
                     onClick={() => {
                       setEditingId(isEditing ? null : q.id);
                       setEditWording(draft.text);
-                      setEditOptions(draft.options.join('\n'));
+                      setEditOptions(
+                        draft.options.length > 0 ? [...draft.options] : [''],
+                      );
                     }}
                     className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-1 text-xs text-ink-muted hover:bg-surface-muted hover:text-ink"
                   >
@@ -253,13 +242,52 @@ export function ShareQuestions({
                       onChange={(e) => setEditWording(e.target.value)}
                       className="w-full rounded border border-border bg-surface-elevated px-3 py-1.5 text-sm text-ink"
                     />
-                    <textarea
-                      rows={2}
-                      aria-label="Share question options"
-                      value={editOptions}
-                      onChange={(e) => setEditOptions(e.target.value)}
-                      className="w-full rounded border border-border bg-surface-elevated px-3 py-1.5 text-xs text-ink"
-                    />
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[11px] text-ink-muted">
+                          Answer Options
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEditOptions((prev) => [...prev, ''])}
+                          className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 font-mono text-[11px] text-accent hover:border-accent"
+                        >
+                          <Plus className="h-3 w-3" aria-hidden="true" />
+                          Add option
+                        </button>
+                      </div>
+                      {editOptions.map((opt, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            aria-label={`Share option ${idx + 1}`}
+                            placeholder={`Option ${idx + 1}`}
+                            value={opt}
+                            onChange={(e) =>
+                              setEditOptions((prev) =>
+                                prev.map((v, i) =>
+                                  i === idx ? e.target.value : v,
+                                ),
+                              )
+                            }
+                            className="min-w-0 flex-1 rounded border border-border bg-surface-elevated px-3 py-1.5 text-xs text-ink"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Remove share option ${idx + 1}`}
+                            onClick={() =>
+                              setEditOptions((prev) => {
+                                const next = prev.filter((_, i) => i !== idx);
+                                return next.length > 0 ? next : [''];
+                              })
+                            }
+                            className="grid h-7 w-7 shrink-0 place-items-center rounded border border-border text-ink-muted hover:border-rose-300 hover:text-rose-900"
+                          >
+                            <X className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                     <div className="flex gap-2">
                       <button
                         type="submit"

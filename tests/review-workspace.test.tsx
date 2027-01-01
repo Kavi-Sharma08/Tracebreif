@@ -38,7 +38,7 @@ describe('ReviewWorkspace interactions & persistence', () => {
     seedBakeryReview();
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -77,7 +77,7 @@ describe('ReviewWorkspace interactions & persistence', () => {
     seedBakeryReview();
 
     const { unmount } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -138,7 +138,7 @@ describe('ReviewWorkspace interactions & persistence', () => {
     // Simulate page refresh by unmounting and remounting
     unmount();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );

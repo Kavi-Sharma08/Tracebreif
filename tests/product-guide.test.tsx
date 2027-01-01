@@ -33,7 +33,11 @@ describe('Interactive Product Guide & Onboarding', () => {
     expect(screen.queryByText('Welcome to TraceBrief')).not.toBeInTheDocument();
 
     unmount();
-    renderWorkspace();
+    render(
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
+        <RequestWorkspacePage />
+      </MemoryRouter>,
+    );
     expect(screen.queryByText('Welcome to TraceBrief')).not.toBeInTheDocument();
   });
 
@@ -81,7 +85,11 @@ describe('Interactive Product Guide & Onboarding', () => {
 
     // Persists across reload and can be restarted from header Guide button
     unmount();
-    renderWorkspace();
+    render(
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
+        <RequestWorkspacePage />
+      </MemoryRouter>,
+    );
     expect(screen.queryByText('Welcome to TraceBrief')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Guide/i }));
@@ -117,7 +125,11 @@ describe('Interactive Product Guide & Onboarding', () => {
     ]);
     saveReviewProject(project);
 
-    renderWorkspace();
+    render(
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
+        <RequestWorkspacePage />
+      </MemoryRouter>,
+    );
 
     // Evidence Review -> Step 03
     fireEvent.click(screen.getByRole('button', { name: /How this works/i }));
@@ -146,13 +158,12 @@ describe('Interactive Product Guide & Onboarding', () => {
 
     // Evidence Ledger -> Step 05
     fireEvent.click(screen.getByRole('button', { name: /Evidence Ledger/i }));
-    fireEvent.click(
-      await screen.findByRole(
-        'button',
-        { name: /How this works/i },
-        { timeout: 5000 },
-      ),
+    await screen.findByText(
+      'Provenance of every brief statement',
+      {},
+      { timeout: 5000 },
     );
+    fireEvent.click(screen.getByRole('button', { name: /How this works/i }));
     expect(
       screen.getByRole('heading', {
         name: 'Traceability Register & Evidence Ledger',
@@ -164,13 +175,12 @@ describe('Interactive Product Guide & Onboarding', () => {
 
     // Five Questions -> Step 06
     fireEvent.click(screen.getByRole('button', { name: /Five Questions/i }));
-    fireEvent.click(
-      await screen.findByRole(
-        'button',
-        { name: /How this works/i },
-        { timeout: 5000 },
-      ),
+    await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Five Questions' },
+      { timeout: 5000 },
     );
+    fireEvent.click(screen.getByRole('button', { name: /How this works/i }));
     expect(
       within(screen.getByRole('dialog')).getByRole('heading', {
         name: 'Five Questions',
@@ -182,13 +192,12 @@ describe('Interactive Product Guide & Onboarding', () => {
 
     // Client Link -> Step 07
     fireEvent.click(screen.getByRole('button', { name: /Client Link/i }));
-    fireEvent.click(
-      await screen.findByRole(
-        'button',
-        { name: /How this works/i },
-        { timeout: 5000 },
-      ),
+    await screen.findByText(
+      /Share questions & import client answers/i,
+      {},
+      { timeout: 5000 },
     );
+    fireEvent.click(screen.getByRole('button', { name: /How this works/i }));
     expect(
       screen.getByRole('heading', { name: 'Client Link & Client Answers' }),
     ).toBeInTheDocument();

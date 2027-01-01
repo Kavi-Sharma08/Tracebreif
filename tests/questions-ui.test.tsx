@@ -52,7 +52,7 @@ describe('FiveQuestions workspace UI & persistence', () => {
     seedBakeryProject();
 
     const { unmount } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
@@ -127,7 +127,7 @@ describe('FiveQuestions workspace UI & persistence', () => {
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app?tab=evidence-review']}>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
