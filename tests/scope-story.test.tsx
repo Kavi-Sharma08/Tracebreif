@@ -75,6 +75,9 @@ describe('ScopeStory', () => {
     render(<ScopeStory />);
 
     fireEvent.click(screen.getByRole('tab', { name: /02 — The Evidence/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
 
     const bakeryPhrase = screen.getByText('website for my bakery');
     expect(bakeryPhrase.className).not.toContain('active');
@@ -104,6 +107,9 @@ describe('ScopeStory', () => {
     render(<ScopeStory />);
 
     fireEvent.click(screen.getByRole('tab', { name: /03 — The Decisions/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
 
     expect(screen.getByText('Confirmed')).toBeInTheDocument();
     expect(screen.getByText('Unclear')).toBeInTheDocument();
@@ -122,17 +128,26 @@ describe('ScopeStory', () => {
     render(<ScopeStory />);
 
     fireEvent.click(screen.getByRole('tab', { name: /04 — The Blueprint/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
     expect(screen.getAllByText('To be confirmed')).toHaveLength(3);
     expect(
       screen.getByRole('button', { name: /copy brief/i }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /05 — Client Approval/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
     fireEvent.click(screen.getByRole('button', { name: 'On pickup' }));
     fireEvent.click(screen.getByRole('button', { name: 'This month' }));
     fireEvent.click(screen.getByRole('button', { name: 'Bold and bright' }));
 
     fireEvent.click(screen.getByRole('tab', { name: /04 — The Blueprint/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
     expect(screen.getByText('On pickup')).toBeInTheDocument();
     expect(screen.getByText('This month')).toBeInTheDocument();
     expect(screen.getByText('Bold and bright')).toBeInTheDocument();
@@ -143,6 +158,9 @@ describe('ScopeStory', () => {
     render(<ScopeStory />);
 
     fireEvent.click(screen.getByRole('tab', { name: /05 — Client Approval/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
 
     const approveBtn = screen.getByRole('button', { name: /approve scope/i });
     expect(approveBtn).toBeDisabled();
@@ -171,6 +189,9 @@ describe('ScopeStory', () => {
     render(<ScopeStory />);
 
     fireEvent.click(screen.getByRole('tab', { name: /05 — Client Approval/i }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'On pickup' }));
 
@@ -199,5 +220,39 @@ describe('ScopeStory', () => {
     expect(screen.getByTestId('scope-story-phone')).toHaveTextContent(
       '••••• •••••',
     );
+
+    // Switches chapter immediately without exit delay
+    fireEvent.click(screen.getByRole('tab', { name: /04 — The Blueprint/i }));
+    expect(screen.getByText('Chapter 04 · The Blueprint')).toBeInTheDocument();
+  });
+
+  it('transitions smoothly from exiting to entering and handles rapid clicks', () => {
+    render(<ScopeStory />);
+
+    fireEvent.click(screen.getByRole('tab', { name: /02 — The Evidence/i }));
+    const exitingStage = document.querySelector('.scope-story-stage-exiting');
+    expect(exitingStage).toBeInTheDocument();
+
+    // Rapidly click Chapter 03 then Chapter 05 before exit completes
+    fireEvent.click(screen.getByRole('tab', { name: /03 — The Decisions/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /05 — Client Approval/i }));
+
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
+
+    expect(
+      screen.getByText('Chapter 05 · Client Approval'),
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('.scope-story-stage-entering'),
+    ).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(240);
+    });
+    expect(
+      document.querySelector('.scope-story-stage-entering'),
+    ).not.toBeInTheDocument();
   });
 });

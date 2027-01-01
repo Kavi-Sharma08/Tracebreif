@@ -152,8 +152,20 @@ export function ScopeStory() {
   const stickyRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const activeChapterRef = useRef(0);
+  const displayedChapterRef = useRef(0);
+  const latestTargetRef = useRef(0);
+  const transitionPhaseRef = useRef<'idle' | 'exiting' | 'entering'>('idle');
+  const transitionTimersRef = useRef<{ exit?: number; enter?: number }>({});
+  const programmaticScrollRef = useRef<{
+    targetScrollY: number;
+    expiresAt: number;
+  } | null>(null);
 
   const [activeChapter, setActiveChapter] = useState(0);
+  const [displayedChapter, setDisplayedChapter] = useState(0);
+  const [transitionPhase, setTransitionPhase] = useState<
+    'idle' | 'exiting' | 'entering'
+  >('idle');
   const [reducedMotion, setReducedMotion] = useState(getPrefersReducedMotion);
 
   // Chapter 01 state
@@ -185,6 +197,81 @@ export function ScopeStory() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // Clean up chapter transition timers on unmount
+  useEffect(() => {
+    const timers = transitionTimersRef.current;
+    return () => {
+      if (timers.exit !== undefined) window.clearTimeout(timers.exit);
+      if (timers.enter !== undefined) window.clearTimeout(timers.enter);
+    };
+  }, []);
+
+  const startChapterTransition = useCallback(
+    (nextChapter: number) => {
+      activeChapterRef.current = nextChapter;
+      latestTargetRef.current = nextChapter;
+      setActiveChapter(nextChapter);
+
+      const timers = transitionTimersRef.current;
+
+      if (nextChapter === displayedChapterRef.current) {
+        if (transitionPhaseRef.current === 'exiting') {
+          if (timers.exit !== undefined) {
+            window.clearTimeout(timers.exit);
+            timers.exit = undefined;
+          }
+          transitionPhaseRef.current = 'idle';
+          setTransitionPhase('idle');
+        }
+        return;
+      }
+
+      if (reducedMotion) {
+        if (timers.exit !== undefined) {
+          window.clearTimeout(timers.exit);
+          timers.exit = undefined;
+        }
+        if (timers.enter !== undefined) {
+          window.clearTimeout(timers.enter);
+          timers.enter = undefined;
+        }
+        displayedChapterRef.current = nextChapter;
+        transitionPhaseRef.current = 'idle';
+        setDisplayedChapter(nextChapter);
+        setTransitionPhase('idle');
+        return;
+      }
+
+      if (transitionPhaseRef.current === 'exiting') {
+        return;
+      }
+
+      if (timers.enter !== undefined) {
+        window.clearTimeout(timers.enter);
+        timers.enter = undefined;
+      }
+
+      transitionPhaseRef.current = 'exiting';
+      setTransitionPhase('exiting');
+
+      timers.exit = window.setTimeout(() => {
+        timers.exit = undefined;
+        const target = latestTargetRef.current;
+        displayedChapterRef.current = target;
+        setDisplayedChapter(target);
+        transitionPhaseRef.current = 'entering';
+        setTransitionPhase('entering');
+
+        timers.enter = window.setTimeout(() => {
+          timers.enter = undefined;
+          transitionPhaseRef.current = 'idle';
+          setTransitionPhase('idle');
+        }, 240);
+      }, 180);
+    },
+    [reducedMotion],
+  );
+
   // Scroll-driven chapter navigation
   useEffect(() => {
     const updateFromScroll = () => {
@@ -206,11 +293,26 @@ export function ScopeStory() {
         progressBarRef.current.style.transform = `scaleX(${progress})`;
       }
 
+      if (programmaticScrollRef.current) {
+        const { targetScrollY, expiresAt } = programmaticScrollRef.current;
+        if (
+          Math.abs(window.scrollY - targetScrollY) <= 12 ||
+          performance.now() >= expiresAt
+        ) {
+          programmaticScrollRef.current = null;
+        } else {
+          return;
+        }
+      }
+
       const nextChapter = Math.min(4, Math.floor(progress * 5));
       if (nextChapter !== activeChapterRef.current) {
-        activeChapterRef.current = nextChapter;
-        setActiveChapter(nextChapter);
+        startChapterTransition(nextChapter);
       }
+    };
+
+    const cancelProgrammaticScroll = () => {
+      programmaticScrollRef.current = null;
     };
 
     updateFromScroll();
@@ -219,17 +321,22 @@ export function ScopeStory() {
       passive: true,
     });
     window.addEventListener('resize', updateFromScroll, { passive: true });
+    window.addEventListener('wheel', cancelProgrammaticScroll, { passive: true });
+    window.addEventListener('touchstart', cancelProgrammaticScroll, {
+      passive: true,
+    });
 
     return () => {
       window.removeEventListener('scroll', updateFromScroll, { capture: true });
       window.removeEventListener('resize', updateFromScroll);
+      window.removeEventListener('wheel', cancelProgrammaticScroll);
+      window.removeEventListener('touchstart', cancelProgrammaticScroll);
     };
-  }, []);
+  }, [startChapterTransition]);
 
   const handleSelectChapter = useCallback(
     (index: number) => {
-      activeChapterRef.current = index;
-      setActiveChapter(index);
+      startChapterTransition(index);
 
       const section = sectionRef.current;
       const sticky = stickyRef.current;
@@ -247,17 +354,26 @@ export function ScopeStory() {
       const targetTop = 70 - targetProgress * scrollable;
       const targetScrollY = window.scrollY + (rect.top - targetTop);
 
+      if (!reducedMotion && Math.abs(window.scrollY - targetScrollY) > 2) {
+        programmaticScrollRef.current = {
+          targetScrollY,
+          expiresAt: performance.now() + 900,
+        };
+      } else {
+        programmaticScrollRef.current = null;
+      }
+
       window.scrollTo({
         top: targetScrollY,
         behavior: reducedMotion ? 'auto' : 'smooth',
       });
     },
-    [reducedMotion],
+    [reducedMotion, startChapterTransition],
   );
 
   // Chapter 01: Mask phone number after 1.2s
   useEffect(() => {
-    if (activeChapter !== 0) return;
+    if (displayedChapter !== 0) return;
     const delay = reducedMotion ? 0 : 1200;
     const timer = window.setTimeout(() => {
       setPhoneMasked(true);
@@ -265,11 +381,11 @@ export function ScopeStory() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [activeChapter, reducedMotion]);
+  }, [displayedChapter, reducedMotion]);
 
   // Chapter 02: Cycle evidence highlights (600ms initial, then every 800ms)
   useEffect(() => {
-    if (activeChapter !== 1) return;
+    if (displayedChapter !== 1) return;
     if (reducedMotion) {
       const t = window.setTimeout(() => setActivePhraseIndex(0), 0);
       return () => window.clearTimeout(t);
@@ -287,11 +403,11 @@ export function ScopeStory() {
       window.clearTimeout(startTimer);
       if (intervalId !== undefined) window.clearInterval(intervalId);
     };
-  }, [activeChapter, reducedMotion]);
+  }, [displayedChapter, reducedMotion]);
 
   // Chapter 03: Animate decision chips into columns one by one
   useEffect(() => {
-    if (activeChapter !== 2) return;
+    if (displayedChapter !== 2) return;
     if (reducedMotion) {
       const t = window.setTimeout(
         () => setVisibleDecisionCount(DECISION_ITEMS.length),
@@ -311,11 +427,11 @@ export function ScopeStory() {
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [activeChapter, reducedMotion]);
+  }, [displayedChapter, reducedMotion]);
 
   // Chapter 05: Automatic demonstration sequence
   useEffect(() => {
-    if (activeChapter !== 4 || autoStoppedRef.current) return;
+    if (displayedChapter !== 4 || autoStoppedRef.current) return;
 
     if (reducedMotion) {
       const t = window.setTimeout(() => {
@@ -356,7 +472,7 @@ export function ScopeStory() {
       window.clearTimeout(t3);
       window.clearTimeout(t4);
     };
-  }, [activeChapter, reducedMotion]);
+  }, [displayedChapter, reducedMotion]);
 
   const handleSelectOption = (key: QuestionKey, option: string) => {
     autoStoppedRef.current = true;
@@ -412,6 +528,14 @@ export function ScopeStory() {
     hoveredPhraseIndex !== null ? hoveredPhraseIndex : activePhraseIndex;
 
   const currentChapter = CHAPTERS[activeChapter];
+  const panelChapter = CHAPTERS[displayedChapter];
+  const stageClassName = `scope-story-panel-stage${
+    transitionPhase === 'exiting'
+      ? ' scope-story-stage-exiting'
+      : transitionPhase === 'entering'
+        ? ' scope-story-stage-entering'
+        : ''
+  }`;
 
   return (
     <section
@@ -490,12 +614,12 @@ export function ScopeStory() {
           >
             <div className="scope-story-panel-header">
               <span className="scope-story-panel-kicker">
-                Chapter {currentChapter.number} · {currentChapter.title}
+                Chapter {panelChapter.number} · {panelChapter.title}
               </span>
             </div>
 
-            {activeChapter === 0 && (
-              <div className="scope-story-panel-stage">
+            {displayedChapter === 0 && (
+              <div key={0} className={stageClassName}>
                 <div className="scope-story-chat-bubble">
                   Hi! I need a modern website for my bakery. Customers should be
                   able to order cakes online. Need it quickly. Call me on{' '}
@@ -516,8 +640,8 @@ export function ScopeStory() {
               </div>
             )}
 
-            {activeChapter === 1 && (
-              <div className="scope-story-panel-stage">
+            {displayedChapter === 1 && (
+              <div key={1} className={stageClassName}>
                 <p className="scope-story-evidence-text">
                   Hi! I need a{' '}
                   <span
@@ -591,8 +715,8 @@ export function ScopeStory() {
               </div>
             )}
 
-            {activeChapter === 2 && (
-              <div className="scope-story-panel-stage">
+            {displayedChapter === 2 && (
+              <div key={2} className={stageClassName}>
                 <div className="scope-story-columns">
                   {(['confirmed', 'unclear', 'missing'] as const).map((col) => {
                     const title =
@@ -628,8 +752,8 @@ export function ScopeStory() {
               </div>
             )}
 
-            {activeChapter === 3 && (
-              <div className="scope-story-panel-stage">
+            {displayedChapter === 3 && (
+              <div key={3} className={stageClassName}>
                 <div className="scope-story-blueprint-box">
                   <div className="scope-story-blueprint-row">
                     <span className="scope-story-blueprint-label">Scope</span>
@@ -706,8 +830,8 @@ export function ScopeStory() {
               </div>
             )}
 
-            {activeChapter === 4 && (
-              <div className="scope-story-panel-stage">
+            {displayedChapter === 4 && (
+              <div key={4} className={stageClassName}>
                 <div className="scope-story-questions">
                   {DEMO_QUESTIONS.map((q) => {
                     const selected = answers[q.key];
