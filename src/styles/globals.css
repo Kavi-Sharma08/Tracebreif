@@ -119,6 +119,64 @@
   }
 }
 
+.tb-print-only {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 16mm 14mm 18mm 14mm;
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 8pt;
+    color: #64748b;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #faf8f5 !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .tb-no-print {
+    display: none !important;
+  }
+
+  .tb-print-only {
+    display: block !important;
+  }
+
+  .tb-print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .tb-print-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .tb-print-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 6pt;
+    font-size: 8pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    background: #faf8f5;
+  }
+}
+
 .tb-marquee-track {
   display: flex;
   width: max-content;

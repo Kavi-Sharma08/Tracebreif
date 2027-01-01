@@ -255,14 +255,14 @@ describe('ProjectBrief workspace UI & persistence', () => {
     // 3. Return to Project Brief -> updates automatically without clicking Regenerate
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.getByText('Modern design')).toBeInTheDocument();
-    expect(screen.getByText('SSL certificate included')).toBeInTheDocument();
-    expect(screen.getByText('Custom deployment note')).toBeInTheDocument();
+    expect(screen.getAllByText('Modern design').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('SSL certificate included').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Custom deployment note').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Client will send photos')).not.toBeInTheDocument();
     expect(screen.queryByText(/Clarify required pages/i)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Clarify "order cakes online": Online cake ordering/i),
-    ).toBeInTheDocument();
+      screen.getAllByText(/Clarify "order cakes online": Online cake ordering/i).length,
+    ).toBeGreaterThanOrEqual(1);
 
     // 4. Refresh page and reopen Project Brief -> latest synchronized state persists
     unmount();
@@ -272,7 +272,90 @@ describe('ProjectBrief workspace UI & persistence', () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
-    expect(await screen.findByText('Modern design')).toBeInTheDocument();
-    expect(screen.getByText('SSL certificate included')).toBeInTheDocument();
+    expect((await screen.findAllByText('Modern design')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('SSL certificate included').length).toBeGreaterThanOrEqual(1);
   }, 20000);
+
+  it('removes Regenerate and exports the latest Project Brief via Download PDF', async () => {
+    const project = buildReviewProject(BAKERY_REQUEST, 'Bakery Website', [
+      {
+        type: 'deliverable',
+        decision: 'Website for the bakery',
+        quote: 'website for my bakery',
+      },
+      {
+        type: 'responsibility',
+        decision: 'Client will send photos',
+        quote: "I'll send the photos",
+      },
+    ]);
+    saveReviewProject(project);
+
+    const printTitles: string[] = [];
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {
+      printTitles.push(document.title);
+    });
+
+    render(
+      <MemoryRouter>
+        <RequestWorkspacePage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
+    await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Bakery Website' },
+      { timeout: 5000 },
+    );
+
+    // Regenerate button must not exist
+    expect(
+      screen.queryByRole('button', { name: /Regenerate/i }),
+    ).not.toBeInTheDocument();
+
+    // Trigger Download PDF -> mounts printable view without interactive controls and invokes window.print
+    fireEvent.click(screen.getByRole('button', { name: /Download PDF/i }));
+    expect(screen.getByText(/Preparing PDF…/i)).toBeInTheDocument();
+
+    const printArticle = screen.getByRole('article', {
+      name: /Printable Project Brief/i,
+    });
+    expect(printArticle).toHaveTextContent('Website for the bakery');
+    expect(printArticle).toHaveTextContent('Responsibilities');
+    expect(printArticle).toHaveTextContent('Client will send photos');
+    expect(printArticle).not.toHaveTextContent('Copy brief');
+    expect(printArticle).not.toHaveTextContent('Download PDF');
+
+    await waitFor(() => {
+      expect(printSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(printTitles[0]).toBe('TraceBrief-Bakery-Website');
+  });
+
+  it('shows an error alert if PDF print export fails', async () => {
+    seedReview();
+    vi.spyOn(window, 'print').mockImplementation(() => {
+      throw new Error('Print unavailable');
+    });
+
+    render(
+      <MemoryRouter>
+        <RequestWorkspacePage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
+    await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Bakery Website' },
+      { timeout: 5000 },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Download PDF/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Unable to open the PDF print export/i,
+    );
+  });
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Edit3 } from 'lucide-react';
 import { createId } from '../../../lib/utils';
 import type { Project } from '../../../types';
@@ -6,27 +6,47 @@ import { formatBriefAsMarkdown } from '../lib/formatBriefMarkdown';
 import type { BriefItem, ProjectBriefData } from '../types';
 import { BriefSection } from './BriefSection';
 import { BriefToolbar } from './BriefToolbar';
+import { ProjectBriefPrintView } from './ProjectBriefPrintView';
 import { ProjectChecklist } from './ProjectChecklist';
 import { ScopeBlueprintVisual } from './ScopeBlueprintVisual';
+
+function buildPdfTitle(projectTitle: string): string {
+  const sanitized = projectTitle
+    .trim()
+    .replace(/[^a-zA-Z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return sanitized ? `TraceBrief-${sanitized}` : 'TraceBrief-Project-Brief';
+}
 
 interface ProjectBriefProps {
   project: Project;
   brief: ProjectBriefData;
-  isOutdated: boolean;
   onUpdateBrief: (nextBrief: ProjectBriefData) => void;
-  onRegenerateBrief: () => void;
   onBackToReview: () => void;
 }
 
 export function ProjectBrief({
   project,
   brief,
-  isOutdated,
   onUpdateBrief,
-  onRegenerateBrief,
   onBackToReview,
 }: ProjectBriefProps) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [pdfStatus, setPdfStatus] = useState<'idle' | 'preparing' | 'error'>('idle');
+  const [isPrinting, setIsPrinting] = useState(false);
+
+  useEffect(() => {
+    const onBeforePrint = () => setIsPrinting(true);
+    const onAfterPrint = () => setIsPrinting(false);
+    window.addEventListener('beforeprint', onBeforePrint);
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', onBeforePrint);
+      window.removeEventListener('afterprint', onAfterPrint);
+    };
+  }, []);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(brief.title);
   const [editingSummary, setEditingSummary] = useState(false);
@@ -59,6 +79,42 @@ export function ProjectBrief({
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (typeof window === 'undefined' || typeof window.print !== 'function') {
+      setPdfStatus('error');
+      return;
+    }
+
+    setPdfStatus('preparing');
+    setIsPrinting(true);
+    const previousTitle = document.title;
+    document.title = buildPdfTitle(brief.title);
+
+    const restore = () => {
+      document.title = previousTitle;
+      setPdfStatus('idle');
+      setIsPrinting(false);
+      window.removeEventListener('afterprint', restore);
+    };
+
+    window.addEventListener('afterprint', restore);
+    window.setTimeout(() => {
+      try {
+        window.print();
+      } catch {
+        window.removeEventListener('afterprint', restore);
+        document.title = previousTitle;
+        setPdfStatus('error');
+        setIsPrinting(false);
+        return;
+      }
+      // Fallback restore in case the environment does not fire afterprint
+      window.setTimeout(() => {
+        restore();
+      }, 300);
+    }, 40);
+  };
+
   const handleSaveTitle = (e: React.FormEvent) => {
     e.preventDefault();
     if (titleDraft.trim()) {
@@ -83,16 +139,17 @@ export function ProjectBrief({
   };
 
   return (
-    <div className="space-y-6">
-      <BriefToolbar
-        isOutdated={isOutdated}
-        copyStatus={copyStatus}
-        onCopyBrief={handleCopyBrief}
-        onRegenerateBrief={onRegenerateBrief}
-        onBackToReview={onBackToReview}
-      />
+    <>
+      <div className="tb-no-print space-y-6">
+        <BriefToolbar
+          copyStatus={copyStatus}
+          pdfStatus={pdfStatus}
+          onCopyBrief={handleCopyBrief}
+          onDownloadPdf={handleDownloadPdf}
+          onBackToReview={onBackToReview}
+        />
 
-      <ScopeBlueprintVisual brief={brief} />
+        <ScopeBlueprintVisual brief={brief} />
 
       {/* Project Overview */}
       <section className="rounded-lg border border-border bg-surface-elevated p-5 sm:p-7">
@@ -348,6 +405,9 @@ export function ProjectBrief({
           />
         </div>
       </div>
-    </div>
+      </div>
+
+      {isPrinting && <ProjectBriefPrintView project={project} brief={brief} />}
+    </>
   );
 }

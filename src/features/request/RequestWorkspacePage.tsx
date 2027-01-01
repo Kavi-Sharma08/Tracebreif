@@ -299,15 +299,6 @@ export function RequestWorkspacePage() {
     saveProjectBrief(nextBrief);
   };
 
-  const handleRegenerateBrief = () => {
-    if (!reviewProject) return;
-    const nextBrief = briefData
-      ? regenerateProjectBrief(briefData, reviewProject)
-      : buildProjectBrief(reviewProject);
-    saveProjectBrief(nextBrief);
-    setBriefData(nextBrief);
-  };
-
   const handleInspectInReview = (pointId: string) => {
     setFocusedPointId(pointId);
     setActiveView('review');
@@ -403,7 +394,7 @@ export function RequestWorkspacePage() {
 
   return (
     <div className="min-h-dvh bg-[#f9f8f4] text-[#0b132b]">
-      <header className="border-b border-[#cbd5e1] bg-[#0b132b] text-[#f9f8f4]">
+      <header className="tb-no-print border-b border-[#cbd5e1] bg-[#0b132b] text-[#f9f8f4]">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
@@ -589,9 +580,7 @@ export function RequestWorkspacePage() {
             <ProjectBrief
               project={reviewProject}
               brief={briefData}
-              isOutdated={isBriefOutdated(briefData, reviewProject)}
               onUpdateBrief={handleUpdateBrief}
-              onRegenerateBrief={handleRegenerateBrief}
               onBackToReview={() => setActiveView('review')}
             />
           </Suspense>
