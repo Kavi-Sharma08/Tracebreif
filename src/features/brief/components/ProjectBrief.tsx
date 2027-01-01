@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Edit3 } from 'lucide-react';
 import { createId } from '../../../lib/utils';
+import { ContextualHelpButton } from '../../guide/ContextualHelpButton';
+import type { GuideStepId } from '../../guide/guideSteps';
 import type { Project } from '../../../types';
 import { formatBriefAsMarkdown } from '../lib/formatBriefMarkdown';
 import type { BriefItem, ProjectBriefData } from '../types';
@@ -24,6 +26,7 @@ interface ProjectBriefProps {
   brief: ProjectBriefData;
   onUpdateBrief: (nextBrief: ProjectBriefData) => void;
   onBackToReview: () => void;
+  onOpenGuideStep?: (stepId: GuideStepId) => void;
 }
 
 export function ProjectBrief({
@@ -31,6 +34,7 @@ export function ProjectBrief({
   brief,
   onUpdateBrief,
   onBackToReview,
+  onOpenGuideStep,
 }: ProjectBriefProps) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'preparing' | 'error'>('idle');
@@ -150,9 +154,17 @@ export function ProjectBrief({
 
         {/* Living Scope Document */}
         <section className="border border-[#D8D2C8] bg-[#F8F6F0] p-6 sm:p-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
-            01 · {brief.sectionHeadings.overview}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
+              01 · {brief.sectionHeadings.overview}
+            </p>
+            {onOpenGuideStep && (
+              <ContextualHelpButton
+                stepId="project-brief"
+                onOpenGuideStep={onOpenGuideStep}
+              />
+            )}
+          </div>
 
         {editingTitle ? (
           <form onSubmit={handleSaveTitle} className="mt-2 flex flex-wrap gap-2">

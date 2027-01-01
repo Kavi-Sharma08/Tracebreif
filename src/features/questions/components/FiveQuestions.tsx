@@ -8,6 +8,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { createId } from '../../../lib/utils';
+import { ContextualHelpButton } from '../../guide/ContextualHelpButton';
+import type { GuideStepId } from '../../guide/guideSteps';
 import type { Project } from '../../../types';
 import {
   formatQuestionsForClient,
@@ -33,6 +35,7 @@ interface FiveQuestionsProps {
   onRefreshQuestions: () => void;
   onResetAutomaticRanking: () => void;
   onInspectInReview: (pointId: string) => void;
+  onOpenGuideStep?: (stepId: GuideStepId) => void;
 }
 
 export function FiveQuestions({
@@ -43,6 +46,7 @@ export function FiveQuestions({
   onRefreshQuestions,
   onResetAutomaticRanking,
   onInspectInReview,
+  onOpenGuideStep,
 }: FiveQuestionsProps) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>(
     'idle',
@@ -196,6 +200,12 @@ export function FiveQuestions({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenGuideStep && (
+            <ContextualHelpButton
+              stepId="five-questions"
+              onOpenGuideStep={onOpenGuideStep}
+            />
+          )}
           {data.hasManualOrder && (
             <button
               type="button"

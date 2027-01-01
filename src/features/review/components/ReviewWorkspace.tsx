@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { cn, createId } from '../../../lib/utils';
+import { ContextualHelpButton } from '../../guide/ContextualHelpButton';
+import type { GuideStepId } from '../../guide/guideSteps';
 import type {
   Project,
   RequirementPoint,
@@ -21,6 +23,7 @@ interface ReviewWorkspaceProps {
   initialFilter?: FilterTab | null;
   onUpdateProject: (nextProject: Project) => void;
   onStartNewRequest: () => void;
+  onOpenGuideStep?: (stepId: GuideStepId) => void;
 }
 
 const FILTER_TABS: ReadonlyArray<FilterTab> = [
@@ -44,6 +47,7 @@ export function ReviewWorkspace({
   initialFilter,
   onUpdateProject,
   onStartNewRequest,
+  onOpenGuideStep,
 }: ReviewWorkspaceProps) {
   const [selectedId, setSelectedId] = useState<string | null>(
     () =>
@@ -232,9 +236,17 @@ export function ReviewWorkspace({
             Verify evidence &amp; classify scope
           </h1>
         </div>
-        <p className="font-mono text-[11px] text-[#647080]">
-          Select any highlighted phrase to inspect its quote and status.
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-mono text-[11px] text-[#647080]">
+            Select any highlighted phrase to inspect its quote and status.
+          </p>
+          {onOpenGuideStep && (
+            <ContextualHelpButton
+              stepId="evidence-review"
+              onOpenGuideStep={onOpenGuideStep}
+            />
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { cn } from '../../lib/utils';
+import { ContextualHelpButton } from '../guide/ContextualHelpButton';
+import type { GuideStepId } from '../guide/guideSteps';
 import {
   analyzeLiveRequest,
   type TopicId,
@@ -39,6 +41,7 @@ interface RequestInputPanelProps {
   onClear: () => void;
   onSubmit: () => void;
   onContinueManually?: () => void;
+  onOpenGuideStep?: (stepId: GuideStepId) => void;
   isLoading: boolean;
   analysisStep?: AnalysisPipelineStep;
   validationError: string | null;
@@ -51,6 +54,7 @@ export function RequestInputPanel({
   onClear,
   onSubmit,
   onContinueManually,
+  onOpenGuideStep,
   isLoading,
   analysisStep = 'idle',
   validationError,
@@ -140,16 +144,24 @@ export function RequestInputPanel({
         className="mx-auto max-w-[1200px] space-y-6"
       >
         {/* Page introduction */}
-        <div className="space-y-2 border-b border-[#D8D2C8] pb-4">
-          <h1
-            id="request-input-heading"
-            className="font-display text-3xl font-normal leading-[1.1] tracking-tight text-[#24334A] sm:text-4xl"
-          >
-            What did the client actually say?
-          </h1>
-          <p className="text-base leading-relaxed text-[#647080]">
-            Paste the message and watch what is still under water.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#D8D2C8] pb-4">
+          <div className="space-y-2">
+            <h1
+              id="request-input-heading"
+              className="font-display text-3xl font-normal leading-[1.1] tracking-tight text-[#24334A] sm:text-4xl"
+            >
+              What did the client actually say?
+            </h1>
+            <p className="text-base leading-relaxed text-[#647080]">
+              Paste the message and watch what is still under water.
+            </p>
+          </div>
+          {onOpenGuideStep && (
+            <ContextualHelpButton
+              stepId="new-scope"
+              onOpenGuideStep={onOpenGuideStep}
+            />
+          )}
         </div>
 
         {/* Two-column workspace */}

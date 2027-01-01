@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { cn } from '../../../lib/utils';
+import { ContextualHelpButton } from '../../guide/ContextualHelpButton';
+import type { GuideStepId } from '../../guide/guideSteps';
 import type { Project, RequirementStatus } from '../../../types';
 import type { ProjectBriefData } from '../../brief/types';
 import { OriginalRequestPanel } from '../../review/components/OriginalRequestPanel';
@@ -18,6 +20,7 @@ interface EvidenceLedgerProps {
   brief: ProjectBriefData | null;
   onInspectInReview: (pointId: string) => void;
   onStartNewRequest: () => void;
+  onOpenGuideStep?: (stepId: GuideStepId) => void;
 }
 
 const SOURCE_FILTERS: ReadonlyArray<{ key: SourceFilter; label: string }> = [
@@ -41,6 +44,7 @@ export function EvidenceLedger({
   brief,
   onInspectInReview,
   onStartNewRequest,
+  onOpenGuideStep,
 }: EvidenceLedgerProps) {
   const ledger = useMemo(
     () => buildEvidenceLedger(project, brief),
@@ -77,17 +81,25 @@ export function EvidenceLedger({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#D8D2C8] pb-5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
-          Evidence Ledger
-        </p>
-        <h1 className="mt-1.5 font-display text-3xl font-normal text-[#172338] sm:text-4xl">
-          Provenance of every brief statement
-        </h1>
-        <p className="mt-2 text-sm text-[#647080]">
-          Verify where each statement originated, inspect supporting client
-          quotes in context, and review unused request content.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#D8D2C8] pb-5">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0f766e]">
+            Evidence Ledger
+          </p>
+          <h1 className="mt-1.5 font-display text-3xl font-normal text-[#172338] sm:text-4xl">
+            Provenance of every brief statement
+          </h1>
+          <p className="mt-2 text-sm text-[#647080]">
+            Verify where each statement originated, inspect supporting client
+            quotes in context, and review unused request content.
+          </p>
+        </div>
+        {onOpenGuideStep && (
+          <ContextualHelpButton
+            stepId="evidence-ledger"
+            onOpenGuideStep={onOpenGuideStep}
+          />
+        )}
       </div>
 
       <EvidenceLedgerSummary summary={ledger.summary} />

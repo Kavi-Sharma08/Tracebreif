@@ -1,6 +1,6 @@
 import { Suspense, lazy, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, FileCheck2, FileText, HelpCircle, LayoutDashboard, Link2, Shield } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, FileCheck2, FileText, HelpCircle, LayoutDashboard, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
 import { cn } from '../../lib/utils';
 import type { Project } from '../../types';
@@ -45,6 +45,14 @@ import {
   saveReviewProject,
 } from '../review/lib/persistence';
 import { readStorage, writeStorage } from '../../lib/storage';
+import { ProductGuideModal } from '../guide/ProductGuideModal';
+import type { GuideStepId } from '../guide/guideSteps';
+import {
+  loadGuideOnboarding,
+  saveGuideOnboarding,
+  type GuideOnboardingState,
+} from '../guide/persistence';
+import { WelcomeBanner } from '../guide/WelcomeBanner';
 import { analyzeClientRequest } from './api';
 import {
   BAKERY_EXAMPLE_REQUEST,
@@ -137,7 +145,34 @@ export function RequestWorkspacePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [analysisStep, setAnalysisStep] =
     useState<AnalysisPipelineStep>('idle');
+  const [onboarding, setOnboarding] = useState<GuideOnboardingState>(() =>
+    loadGuideOnboarding(),
+  );
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideStepId, setGuideStepId] = useState<GuideStepId>('new-scope');
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  const handleOpenGuideStep = (stepId: GuideStepId) => {
+    setGuideStepId(stepId);
+    setGuideOpen(true);
+  };
+
+  const handleStartTour = () => {
+    setGuideStepId('new-scope');
+    setGuideOpen(true);
+  };
+
+  const handleSkipTour = () => {
+    saveGuideOnboarding('skipped');
+    setOnboarding({ status: 'skipped' });
+    setGuideOpen(false);
+  };
+
+  const handleFinishTour = () => {
+    saveGuideOnboarding('completed');
+    setOnboarding({ status: 'completed' });
+    setGuideOpen(false);
+  };
 
   const handleChange = (nextValue: string) => {
     setOriginalRequest(nextValue);
@@ -479,13 +514,24 @@ export function RequestWorkspacePage() {
             )}
           </div>
 
-          <Link
-            to="/"
-            className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[#9AA8BC] transition-colors hover:text-[#70D9BA]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to overview
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleStartTour}
+              className="inline-flex min-h-[36px] items-center gap-1.5 border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-xs text-[#F8F6F0] transition-colors hover:border-[#70D9BA] hover:text-[#70D9BA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#70D9BA]"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#70D9BA]" aria-hidden="true" />
+              <span>Guide</span>
+            </button>
+
+            <Link
+              to="/"
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[#9AA8BC] transition-colors hover:text-[#70D9BA]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Back to overview
+            </Link>
+          </div>
         </div>
 
         {reviewProject && (
@@ -668,6 +714,9 @@ export function RequestWorkspacePage() {
           !reviewProject ? 'max-w-[1200px]' : 'max-w-6xl',
         )}
       >
+        {onboarding.status === 'pending' && (
+          <WelcomeBanner onStartTour={handleStartTour} onSkip={handleSkipTour} />
+        )}
         {storageWarning && (
           <div
             role="status"
@@ -693,6 +742,7 @@ export function RequestWorkspacePage() {
             onClear={handleClear}
             onSubmit={handleSubmit}
             onContinueManually={handleContinueManually}
+            onOpenGuideStep={handleOpenGuideStep}
             isLoading={isLoading}
             analysisStep={analysisStep}
             validationError={validationError}
@@ -718,6 +768,7 @@ export function RequestWorkspacePage() {
               brief={briefData}
               onUpdateBrief={handleUpdateBrief}
               onBackToReview={() => setActiveView('review')}
+              onOpenGuideStep={handleOpenGuideStep}
             />
           </Suspense>
         ) : activeView === 'ledger' ? (
@@ -727,6 +778,7 @@ export function RequestWorkspacePage() {
               brief={briefData}
               onInspectInReview={handleInspectInReview}
               onStartNewRequest={handleStartNewRequest}
+              onOpenGuideStep={handleOpenGuideStep}
             />
           </Suspense>
         ) : activeView === 'questions' && questionsData ? (
@@ -739,6 +791,7 @@ export function RequestWorkspacePage() {
               onRefreshQuestions={handleRefreshQuestions}
               onResetAutomaticRanking={handleResetAutomaticRanking}
               onInspectInReview={handleInspectInReview}
+              onOpenGuideStep={handleOpenGuideStep}
             />
           </Suspense>
         ) : activeView === 'answer-link' ? (
@@ -753,6 +806,7 @@ export function RequestWorkspacePage() {
               importedReplies={answerLinkState.importedReplies}
               onCreateQuestionSet={handleCreateQuestionSet}
               onApplyApproved={handleApplyApprovedClientAnswers}
+              onOpenGuideStep={handleOpenGuideStep}
             />
           </Suspense>
         ) : (
@@ -763,9 +817,19 @@ export function RequestWorkspacePage() {
             initialFilter={reviewFilterOverride}
             onUpdateProject={handleUpdateProject}
             onStartNewRequest={handleStartNewRequest}
+            onOpenGuideStep={handleOpenGuideStep}
           />
         )}
       </main>
+
+      <ProductGuideModal
+        isOpen={guideOpen}
+        activeStepId={guideStepId}
+        onSelectStep={setGuideStepId}
+        onFinish={handleFinishTour}
+        onSkip={handleSkipTour}
+        onClose={() => setGuideOpen(false)}
+      />
     </div>
   );
 }
