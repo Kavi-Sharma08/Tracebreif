@@ -38,25 +38,25 @@ export function QuestionCard({
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <article className="rounded-lg border border-border bg-surface-elevated p-5">
+    <article className="border-b border-[#D8D2C8] bg-[#F7F4EC] p-5 last:border-b-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="grid h-6 w-6 place-items-center rounded bg-midnight font-mono text-xs font-medium text-surface">
+          <span className="grid h-6 w-6 place-items-center bg-[#24334A] font-mono text-xs font-medium text-[#F7F4EC]">
             {rank}
           </span>
 
-          <span className="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+          <span className="border border-[#D8D2C8] bg-[#EEEBE2] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#647080]">
             {question.category}
           </span>
 
           <span
             className={cn(
-              'rounded border px-2 py-0.5 font-mono text-[11px]',
+              'border px-2 py-0.5 font-mono text-[11px]',
               question.status === 'Unclear'
-                ? 'border-amber-700/25 bg-amber-50 text-amber-900'
+                ? 'border-[#b45309]/30 bg-[#F8EBCB] text-[#24334A]'
                 : question.status === 'Missing'
-                  ? 'border-rose-300 bg-rose-50 text-rose-900'
-                  : 'border-sky-700/25 bg-sky-50 text-sky-900',
+                  ? 'border-[#be123c]/30 bg-[#FBE5E1] text-[#24334A]'
+                  : 'border-[#087A68]/30 bg-[#DDF2E9] text-[#24334A]',
             )}
           >
             {question.status}

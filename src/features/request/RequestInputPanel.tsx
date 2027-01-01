@@ -140,14 +140,14 @@ export function RequestInputPanel({
         className="mx-auto max-w-[1200px] space-y-6"
       >
         {/* Page introduction */}
-        <div className="space-y-2">
+        <div className="space-y-2 border-b border-[#D8D2C8] pb-4">
           <h1
             id="request-input-heading"
-            className="font-display text-3xl font-normal leading-[1.1] tracking-tight text-[#0b132b] sm:text-4xl"
+            className="font-display text-3xl font-normal leading-[1.1] tracking-tight text-[#24334A] sm:text-4xl"
           >
             What did the client actually say?
           </h1>
-          <p className="text-base leading-relaxed text-[#475569]">
+          <p className="text-base leading-relaxed text-[#647080]">
             Paste the message and watch what is still under water.
           </p>
         </div>
@@ -167,10 +167,10 @@ export function RequestInputPanel({
                 disabled={isLoading}
                 onClick={() => handleSelectExample(BAKERY_EXAMPLE_REQUEST)}
                 className={cn(
-                  'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50',
+                  'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A68] disabled:cursor-not-allowed disabled:opacity-50',
                   value === BAKERY_EXAMPLE_REQUEST
-                    ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                    : 'border-[#cbd5e1] bg-white text-[#0b132b] hover:border-[#0f766e]',
+                    ? 'border-[#087A68] bg-[#087A68] text-white'
+                    : 'border-[#D8D2C8] bg-[#F7F4EC] text-[#24334A] hover:border-[#087A68]',
                 )}
               >
                 Bakery
@@ -181,10 +181,10 @@ export function RequestInputPanel({
                 disabled={isLoading}
                 onClick={() => handleSelectExample(GYM_EXAMPLE_REQUEST)}
                 className={cn(
-                  'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50',
+                  'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A68] disabled:cursor-not-allowed disabled:opacity-50',
                   value === GYM_EXAMPLE_REQUEST
-                    ? 'border-[#0f766e] bg-[#0f766e] text-white'
-                    : 'border-[#cbd5e1] bg-white text-[#0b132b] hover:border-[#0f766e]',
+                    ? 'border-[#087A68] bg-[#087A68] text-white'
+                    : 'border-[#D8D2C8] bg-[#F7F4EC] text-[#24334A] hover:border-[#087A68]',
                 )}
               >
                 Gym
@@ -194,7 +194,7 @@ export function RequestInputPanel({
                 type="button"
                 disabled={isLoading || value.length === 0}
                 onClick={handleClearClick}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#475569] transition-colors hover:border-[#0b132b] hover:text-[#0b132b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-[#D8D2C8] bg-[#F7F4EC] px-4 py-2 text-sm font-medium text-[#647080] transition-colors hover:border-[#24334A] hover:text-[#24334A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A68] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Clear
               </button>
@@ -204,16 +204,16 @@ export function RequestInputPanel({
             <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
               <div
                 className={cn(
-                  'rounded-lg border-2 bg-white p-4 shadow-xs transition-colors sm:p-5',
+                  'border bg-[#F7F4EC] p-4 transition-colors sm:p-5',
                   isOverLimit || validationError
                     ? 'border-rose-500'
-                    : 'border-[#0f766e]',
+                    : 'border-[#087A68]/60',
                 )}
               >
                 <div className="mb-2.5 flex items-center justify-between gap-2">
                   <label
                     htmlFor="client-request-textarea"
-                    className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0f766e]"
+                    className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#087A68]"
                   >
                     CLIENT REQUEST ·{' '}
                     <span
@@ -227,7 +227,7 @@ export function RequestInputPanel({
                   </label>
 
                   {liveAnalysis.detectedContactsCount > 0 && (
-                    <span className="font-mono text-[11px] text-[#475569]">
+                    <span className="font-mono text-[11px] text-[#647080]">
                       {liveAnalysis.detectedContactsCount}{' '}
                       {liveAnalysis.detectedContactsCount === 1
                         ? 'contact'
@@ -248,48 +248,48 @@ export function RequestInputPanel({
                   disabled={isLoading}
                   aria-invalid={Boolean(activeError)}
                   aria-describedby="request-privacy-notice request-error-message"
-                  className="w-full resize-y rounded-md border border-[#cbd5e1] bg-[#f9f8f4] px-3.5 py-3 text-base leading-relaxed text-[#0b132b] placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-65"
+                  className="w-full resize-y border border-[#D8D2C8] bg-[#FFFDF8] px-3.5 py-3 text-base leading-relaxed text-[#24334A] placeholder:text-[#647080]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A68] disabled:cursor-not-allowed disabled:opacity-65"
                 />
               </div>
 
               {/* LIVE MARKUP card */}
-              <div className="rounded-lg border border-[#cbd5e1] bg-white p-4 shadow-xs sm:p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#0b132b]">
+              <div className="border border-[#D8D2C8] bg-[#EEEBE2]/55 p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D2C8] pb-2.5">
+                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#24334A]">
                     LIVE MARKUP
                   </span>
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#475569]">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#647080]">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-xs border border-[#0f766e] bg-[#ccfbf1]" />
+                      <span className="inline-block h-2.5 w-2.5 border border-[#087A68] bg-[#DDF2E9]" />
                       Heard
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-xs border border-[#b45309] bg-[#fef3c7]" />
+                      <span className="inline-block h-2.5 w-2.5 border border-[#b45309] bg-[#F8EBCB]" />
                       Vague
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-xs border border-slate-400 bg-[#e2e8f0]" />
+                      <span className="inline-block h-2.5 w-2.5 border border-[#647080] bg-[#EEEBE2]" />
                       Contacts
                     </span>
                   </div>
                 </div>
 
                 {isEmpty ? (
-                  <p className="text-sm italic text-[#475569]">
+                  <p className="text-sm italic text-[#647080]">
                     Type or paste a client request above to see live keyword
                     highlights and masked contact tokens.
                   </p>
                 ) : (
                   <p
                     data-testid="live-markup-preview"
-                    className="whitespace-pre-wrap text-sm leading-7 text-[#0b132b] sm:text-base"
+                    className="whitespace-pre-wrap text-sm leading-7 text-[#24334A] sm:text-base"
                   >
                     {liveAnalysis.segments.map((seg, idx) => {
                       if (seg.kind === 'heard') {
                         return (
                           <mark
                             key={idx}
-                            className="rounded-xs bg-[#ccfbf1] px-1 py-0.5 text-[#0b132b] underline decoration-[#0f766e] decoration-2 underline-offset-4"
+                            className="bg-[#DDF2E9] px-1 py-0.5 text-[#24334A] underline decoration-[#087A68] decoration-2 underline-offset-4"
                           >
                             {seg.text}
                           </mark>
@@ -299,7 +299,7 @@ export function RequestInputPanel({
                         return (
                           <mark
                             key={idx}
-                            className="rounded-xs bg-[#fef3c7] px-1 py-0.5 text-[#0b132b] underline decoration-[#b45309] decoration-2 underline-offset-4"
+                            className="bg-[#F8EBCB] px-1 py-0.5 text-[#24334A] underline decoration-[#b45309] decoration-2 underline-offset-4"
                           >
                             {seg.text}
                           </mark>
@@ -309,7 +309,7 @@ export function RequestInputPanel({
                         return (
                           <span
                             key={idx}
-                            className="rounded-xs bg-[#e2e8f0] px-1.5 py-0.5 font-mono text-[0.85em] text-[#0b132b]"
+                            className="bg-[#EEEBE2] px-1.5 py-0.5 font-mono text-[0.85em] text-[#24334A]"
                           >
                             {seg.text}
                           </span>
@@ -363,7 +363,7 @@ export function RequestInputPanel({
                 type="submit"
                 disabled={isLoading || isEmpty}
                 aria-busy={isLoading}
-                className="group flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#0f766e] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#0d655e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b132b] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                className="group flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#087A68] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#066354] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#24334A] disabled:cursor-not-allowed disabled:bg-[#D8D2C8] disabled:text-[#647080]"
               >
                 {isLoading ? (
                   <>

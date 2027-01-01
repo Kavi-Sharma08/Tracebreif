@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react';
+import { cn } from '../../../lib/utils';
 import type { EvidenceLedgerEntry } from '../types';
 
 interface ProvenanceMapProps {
@@ -5,6 +7,25 @@ interface ProvenanceMapProps {
   onSelectEntry: (entryId: string) => void;
   onInspectInReview: (pointId: string) => void;
 }
+
+const SECTION_LABELS: Record<EvidenceLedgerEntry['briefSection'], string> = {
+  confirmed: 'Confirmed Scope',
+  toBeConfirmed: 'To Be Confirmed',
+  exclusions: 'Exclusions',
+};
+
+const SOURCE_LABELS: Record<EvidenceLedgerEntry['sourceCategory'], string> = {
+  client: 'Client quote',
+  developer: 'Developer note',
+  generated: 'App clarification',
+  unlinked: 'Unlinked',
+};
+
+const DESTINATION_TONE: Record<EvidenceLedgerEntry['briefSection'], string> = {
+  confirmed: 'bg-[#DDF2E9] text-[#24334A] border-[#087A68]/30',
+  toBeConfirmed: 'bg-[#F8EBCB] text-[#24334A] border-[#b45309]/30',
+  exclusions: 'bg-[#EEE8F7] text-[#24334A] border-[#7c3aed]/30',
+};
 
 export function ProvenanceMap({
   entries,
@@ -16,59 +37,42 @@ export function ProvenanceMap({
   const genCount = entries.filter((e) => e.sourceCategory === 'generated').length;
   const unlinkedCount = entries.filter((e) => e.sourceCategory === 'unlinked').length;
 
-  const confirmedCount = entries.filter((e) => e.briefSection === 'confirmed').length;
-  const toBeConfirmedCount = entries.filter(
-    (e) => e.briefSection === 'toBeConfirmed',
-  ).length;
-  const exclusionsCount = entries.filter((e) => e.briefSection === 'exclusions').length;
-
-  const visibleEntries = entries.slice(0, 6);
+  const visibleEntries = entries.slice(0, 8);
 
   return (
     <section
-      aria-label="Provenance relationship map"
-      className="rounded-lg border border-border bg-midnight p-5 text-surface sm:p-6"
+      aria-label="Traceability register"
+      className="border border-[#D8D2C8] bg-[#F7F4EC] p-5 text-[#24334A] sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
-        <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent-mint">
-          Provenance Flow Map
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D2C8] pb-3.5">
+        <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#087A68]">
+          Traceability Register
         </span>
-        <span className="font-mono text-[11px] text-surface/60">
-          Origin → Brief Section (click any node to inspect)
+        <span className="font-mono text-[11px] text-[#647080]">
+          {clientCount} client · {devCount} developer · {genCount} app
+          {unlinkedCount > 0 ? ` · ${unlinkedCount} unlinked` : ''}
         </span>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 md:items-center">
-        {/* Column 1: Origins */}
-        <div className="space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-surface/55">
-            Sources
-          </p>
-          <div className="rounded border border-accent-mint/30 bg-navy/80 px-3 py-2 font-mono text-xs">
-            Client Request ({clientCount})
+      {visibleEntries.length === 0 ? (
+        <p className="mt-4 text-sm text-[#647080]">
+          No brief statements mapped yet.
+        </p>
+      ) : (
+        <div className="mt-3 divide-y divide-[#D8D2C8]">
+          <div className="hidden grid-cols-12 gap-4 pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#647080] md:grid">
+            <span className="col-span-4">Original source</span>
+            <span className="col-span-5">Extracted requirement</span>
+            <span className="col-span-3 text-right">Project destination</span>
           </div>
-          <div className="rounded border border-sky-400/30 bg-navy/80 px-3 py-2 font-mono text-xs">
-            Developer Additions ({devCount})
-          </div>
-          <div className="rounded border border-amber-400/30 bg-navy/80 px-3 py-2 font-mono text-xs">
-            App Clarifications ({genCount})
-          </div>
-          {unlinkedCount > 0 && (
-            <div className="rounded border border-rose-400/40 bg-navy/80 px-3 py-2 font-mono text-xs text-rose-300">
-              Unlinked ({unlinkedCount})
-            </div>
-          )}
-        </div>
 
-        {/* Column 2: Active links */}
-        <div className="space-y-1.5">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-surface/55">
-            Mapped Statements
-          </p>
-          {visibleEntries.length === 0 ? (
-            <p className="text-xs text-surface/60">No mapped statements yet.</p>
-          ) : (
-            visibleEntries.map((entry) => (
+          {visibleEntries.map((entry) => {
+            const sourcePreview =
+              entry.sourceCategory === 'client' && entry.quote
+                ? `“${entry.quote}”`
+                : SOURCE_LABELS[entry.sourceCategory];
+
+            return (
               <button
                 key={entry.id}
                 type="button"
@@ -78,33 +82,49 @@ export function ProvenanceMap({
                     onInspectInReview(entry.sourcePointId);
                   }
                 }}
-                className="flex w-full items-center justify-between gap-2 rounded border border-white/10 bg-navy/60 px-2.5 py-1.5 text-left text-xs text-surface/85 transition-colors hover:border-accent-mint/60 hover:text-surface"
+                className="grid w-full grid-cols-1 items-center gap-2 py-3 text-left transition-colors hover:bg-[#EEEBE2]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A68] md:grid-cols-12 md:gap-4"
               >
-                <span className="truncate">{entry.statement}</span>
-                <span className="shrink-0 font-mono text-[10px] text-accent-mint">
-                  {entry.sourceCategory}
-                </span>
-              </button>
-            ))
-          )}
-        </div>
+                {/* Source phrase */}
+                <div className="flex items-center gap-2 md:col-span-4">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#087A68]">
+                    {entry.sourcePointId ?? '—'}
+                  </span>
+                  <span className="truncate text-xs text-[#647080]">
+                    {sourcePreview}
+                  </span>
+                </div>
 
-        {/* Column 3: Brief targets */}
-        <div className="space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-surface/55">
-            Project Brief
-          </p>
-          <div className="rounded border border-accent-mint/30 bg-navy/80 px-3 py-2 font-mono text-xs">
-            Confirmed Scope ({confirmedCount})
-          </div>
-          <div className="rounded border border-amber-400/30 bg-navy/80 px-3 py-2 font-mono text-xs">
-            To Be Confirmed ({toBeConfirmedCount})
-          </div>
-          <div className="rounded border border-rose-400/30 bg-navy/80 px-3 py-2 font-mono text-xs">
-            Exclusions ({exclusionsCount})
-          </div>
+                {/* Extracted requirement */}
+                <div className="flex items-center gap-2 md:col-span-5">
+                  <ArrowRight
+                    className="hidden h-3.5 w-3.5 shrink-0 text-[#647080] md:inline"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate text-sm font-medium text-[#24334A]">
+                    {entry.statement}
+                  </span>
+                </div>
+
+                {/* Destination */}
+                <div className="flex items-center justify-start gap-2 md:col-span-3 md:justify-end">
+                  <ArrowRight
+                    className="hidden h-3.5 w-3.5 shrink-0 text-[#647080] md:inline"
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={cn(
+                      'border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider',
+                      DESTINATION_TONE[entry.briefSection],
+                    )}
+                  >
+                    {SECTION_LABELS[entry.briefSection]}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      )}
     </section>
   );
 }
