@@ -1,22 +1,36 @@
+import { useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
-  Eraser,
+  CheckCircle2,
   Loader2,
-  ShieldCheck,
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { RequestIntakeVisual } from './RequestIntakeVisual';
+import {
+  analyzeLiveRequest,
+  type TopicId,
+} from '../request-analysis/liveRules';
+import { ScopeIcebergPanel } from './ScopeIcebergPanel';
 import { MAX_REQUEST_LENGTH } from './validation';
 
-const PLACEHOLDER_REQUEST =
-  "Hi! I need a modern website for my bakery. Customers should be able to order cakes online. I'll send the photos. Need it quickly.";
+export const BAKERY_EXAMPLE_REQUEST =
+  'Hi! I need a modern website for my bakery. Customers should be able to order cakes online. I’ll send the photos. Need it quickly.';
 
-const PROCESS_STEPS = [
-  'RAW REQUEST',
-  'VERIFIED EVIDENCE',
-  'CLEAR SCOPE',
+export const GYM_EXAMPLE_REQUEST =
+  'Maybe a simple app for my gym. Members pay by UPI and book classes online. Call me on 98765 43210.';
+
+export type AnalysisPipelineStep =
+  | 'idle'
+  | 'masked'
+  | 'extracted'
+  | 'verified';
+
+const PROCESSING_STEPS = [
+  { id: 'masked', label: '1. Mask contacts' },
+  { id: 'extracted', label: '2. Find quotes' },
+  { id: 'verified', label: '3. Verify quotes' },
+  { id: 'review', label: '4. Your review' },
 ] as const;
 
 interface RequestInputPanelProps {
@@ -26,9 +40,9 @@ interface RequestInputPanelProps {
   onSubmit: () => void;
   onContinueManually?: () => void;
   isLoading: boolean;
+  analysisStep?: AnalysisPipelineStep;
   validationError: string | null;
   apiError: string | null;
-  detectedContactsCount: number;
 }
 
 export function RequestInputPanel({
@@ -38,14 +52,51 @@ export function RequestInputPanel({
   onSubmit,
   onContinueManually,
   isLoading,
+  analysisStep = 'idle',
   validationError,
   apiError,
-  detectedContactsCount,
 }: RequestInputPanelProps) {
+  const [selectedTopicIds, setSelectedTopicIds] = useState<TopicId[]>([]);
+
+  const liveAnalysis = useMemo(() => analyzeLiveRequest(value), [value]);
+
   const charCount = value.length;
-  const isFilled = value.trim().length > 0;
+  const isEmpty = value.trim().length === 0;
   const isOverLimit = charCount > MAX_REQUEST_LENGTH;
   const activeError = validationError ?? apiError;
+
+  const handleTextChange = (nextValue: string) => {
+    setSelectedTopicIds([]);
+    onChange(nextValue);
+  };
+
+  const handleSelectExample = (exampleText: string) => {
+    if (isLoading) return;
+    setSelectedTopicIds([]);
+    onChange(exampleText);
+  };
+
+  const handleClearClick = () => {
+    if (isLoading) return;
+    setSelectedTopicIds([]);
+    onClear();
+  };
+
+  const handleToggleTopicQuestion = (topicId: TopicId) => {
+    const topic = liveAnalysis.topics.find((t) => t.id === topicId);
+    if (!topic || topic.status === 'heard') {
+      return;
+    }
+    setSelectedTopicIds((prev) => {
+      if (prev.includes(topicId)) {
+        return prev.filter((id) => id !== topicId);
+      }
+      if (prev.length >= 5) {
+        return prev;
+      }
+      return [...prev, topicId];
+    });
+  };
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,232 +105,349 @@ export function RequestInputPanel({
     }
   };
 
+  const isStepCompleted = (stepId: (typeof PROCESSING_STEPS)[number]['id']) => {
+    if (stepId === 'masked') {
+      return (
+        analysisStep === 'masked' ||
+        analysisStep === 'extracted' ||
+        analysisStep === 'verified'
+      );
+    }
+    if (stepId === 'extracted') {
+      return analysisStep === 'extracted' || analysisStep === 'verified';
+    }
+    if (stepId === 'verified') {
+      return analysisStep === 'verified';
+    }
+    return false;
+  };
+
+  const submitLabel = isLoading
+    ? 'Analyzing…'
+    : isEmpty
+      ? 'Paste a request to begin'
+      : `Analyze request · ${liveAnalysis.openPointsCount} ${
+          liveAnalysis.openPointsCount === 1 ? 'point' : 'points'
+        } open`;
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.section
         aria-labelledby="request-input-heading"
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-8"
+        className="mx-auto max-w-[1200px] space-y-6"
       >
-        {/* Editorial introduction */}
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-              01 / NEW REQUEST
-            </span>
-
-            {/* Transformation pipeline indicator */}
-            <ol
-              aria-label="Scope transformation stages"
-              className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle sm:flex"
-            >
-              {PROCESS_STEPS.map((step, index) => (
-                <li key={step} className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      index === 0
-                        ? 'font-medium text-accent'
-                        : 'text-ink-subtle',
-                    )}
-                  >
-                    {step}
-                  </span>
-                  {index < PROCESS_STEPS.length - 1 && (
-                    <span aria-hidden="true" className="text-border">
-                      →
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </div>
-
+        {/* Page introduction */}
+        <div className="space-y-2">
           <h1
             id="request-input-heading"
-            className="font-display text-4xl font-normal leading-[1.08] tracking-tight text-ink sm:text-5xl"
+            className="font-display text-3xl font-normal leading-[1.1] tracking-tight text-[#0b132b] sm:text-4xl"
           >
-            Let&apos;s make the scope clear.
+            What did the client actually say?
           </h1>
-
-          <p className="max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-            Start with the client&apos;s original request. TraceBrief will
-            identify what is confirmed, what needs clarification, and what
-            hasn&apos;t been specified.
+          <p className="text-base leading-relaxed text-[#475569]">
+            Paste the message and watch what is still under water.
           </p>
-
-          <RequestIntakeVisual
-            charCount={charCount}
-            detectedContactsCount={detectedContactsCount}
-            isLoading={isLoading}
-          />
         </div>
 
-        {/* Request composer surface */}
-        <form
-          onSubmit={handleFormSubmit}
-          noValidate
-          className="overflow-hidden rounded-lg border border-border bg-surface-elevated shadow-xs transition-colors focus-within:border-accent/60"
-        >
-          {/* Composer top bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-midnight px-5 py-3 text-surface">
-            <div className="flex items-center gap-2.5">
-              <label
-                htmlFor="client-request-textarea"
-                className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-mint"
-              >
-                CLIENT REQUEST
-              </label>
-              <span
-                className={cn(
-                  'rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider',
-                  isFilled
-                    ? 'border-accent-mint/40 bg-accent-mint/10 text-accent-mint'
-                    : 'border-white/15 bg-white/5 text-surface/65',
-                )}
-              >
-                {isFilled ? 'Ready for analysis' : 'Empty'}
-              </span>
-            </div>
-
-            <span
-              aria-live="polite"
-              className={cn(
-                'font-mono text-xs',
-                isOverLimit
-                  ? 'font-medium text-coral'
-                  : 'text-surface/75',
-              )}
-            >
-              {charCount.toLocaleString()} /{' '}
-              {MAX_REQUEST_LENGTH.toLocaleString()}
-            </span>
-          </div>
-
-          {/* Multiline text-entry area */}
-          <div className="p-5 sm:p-6">
-            <textarea
-              id="client-request-textarea"
-              name="clientRequest"
-              aria-label="Client's original message"
-              rows={9}
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={PLACEHOLDER_REQUEST}
-              disabled={isLoading}
-              aria-invalid={Boolean(activeError)}
-              aria-describedby="request-privacy-notice request-error-message"
-              className={cn(
-                'w-full resize-y rounded-md border bg-surface px-4 py-3.5 text-base leading-relaxed text-ink placeholder:text-ink-subtle/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-65',
-                isOverLimit || validationError
-                  ? 'border-rose-500'
-                  : 'border-border',
-              )}
-            />
-
-            {/* Privacy explanation & masking indicator */}
+        {/* Two-column workspace */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* LEFT COLUMN: Examples, Composer, Live Markup, Analyze, Steps */}
+          <div className="space-y-4 lg:col-span-7">
+            {/* Example request controls */}
             <div
-              id="request-privacy-notice"
-              className="mt-4 flex items-start gap-2.5 rounded-md border border-border bg-surface-muted/60 px-3.5 py-2.5 text-xs leading-relaxed text-ink-muted"
+              role="group"
+              aria-label="Example request presets"
+              className="flex flex-wrap items-center gap-2.5"
             >
-              <ShieldCheck
-                className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                aria-hidden="true"
-              />
-              <div>
-                <p>
-                  Email addresses and phone numbers are masked in your browser
-                  before analysis. Avoid including passwords, payment details, or
-                  other sensitive information.
-                </p>
-                {detectedContactsCount > 0 && (
-                  <p className="mt-1 font-mono text-[11px] text-accent">
-                    {detectedContactsCount}{' '}
-                    {detectedContactsCount === 1
-                      ? 'email/phone contact'
-                      : 'email/phone contacts'}{' '}
-                    detected and will be masked before sending.
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Error banner */}
-            {activeError && (
-              <div
-                id="request-error-message"
-                role="alert"
-                className="mt-4 flex flex-wrap items-start justify-between gap-3 rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900"
-              >
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-rose-700"
-                    aria-hidden="true"
-                  />
-                  <span>{activeError}</span>
-                </div>
-                {apiError && !isLoading && (
-                  <div className="flex shrink-0 items-center gap-3">
-                    {onContinueManually && isFilled && (
-                      <button
-                        type="button"
-                        onClick={onContinueManually}
-                        className="font-mono text-xs font-medium text-rose-900 underline underline-offset-4 hover:text-rose-950"
-                      >
-                        Continue manually
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={onSubmit}
-                      className="font-mono text-xs font-medium text-rose-800 underline underline-offset-4 hover:text-rose-950"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Composer action bar */}
-            <div className="mt-5 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="button"
-                onClick={onClear}
-                disabled={isLoading || value.length === 0}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={isLoading}
+                onClick={() => handleSelectExample(BAKERY_EXAMPLE_REQUEST)}
+                className={cn(
+                  'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50',
+                  value === BAKERY_EXAMPLE_REQUEST
+                    ? 'border-[#0f766e] bg-[#0f766e] text-white'
+                    : 'border-[#cbd5e1] bg-white text-[#0b132b] hover:border-[#0f766e]',
+                )}
               >
-                <Eraser className="h-4 w-4" aria-hidden="true" />
-                Clear
+                Bakery
               </button>
 
               <button
-                type="submit"
+                type="button"
                 disabled={isLoading}
-                className="group inline-flex items-center justify-center gap-2 rounded-md bg-midnight px-6 py-3 text-sm font-medium text-surface transition-colors hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-65"
+                onClick={() => handleSelectExample(GYM_EXAMPLE_REQUEST)}
+                className={cn(
+                  'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50',
+                  value === GYM_EXAMPLE_REQUEST
+                    ? 'border-[#0f766e] bg-[#0f766e] text-white'
+                    : 'border-[#cbd5e1] bg-white text-[#0b132b] hover:border-[#0f766e]',
+                )}
+              >
+                Gym
+              </button>
+
+              <button
+                type="button"
+                disabled={isLoading || value.length === 0}
+                onClick={handleClearClick}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#475569] transition-colors hover:border-[#0b132b] hover:text-[#0b132b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Clear
+              </button>
+            </div>
+
+            {/* Request composer */}
+            <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
+              <div
+                className={cn(
+                  'rounded-lg border-2 bg-white p-4 shadow-xs transition-colors sm:p-5',
+                  isOverLimit || validationError
+                    ? 'border-rose-500'
+                    : 'border-[#0f766e]',
+                )}
+              >
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="client-request-textarea"
+                    className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0f766e]"
+                  >
+                    CLIENT REQUEST ·{' '}
+                    <span
+                      className={cn(
+                        isOverLimit ? 'font-semibold text-rose-600' : '',
+                      )}
+                    >
+                      {charCount.toLocaleString()} /{' '}
+                      {MAX_REQUEST_LENGTH.toLocaleString()}
+                    </span>
+                  </label>
+
+                  {liveAnalysis.detectedContactsCount > 0 && (
+                    <span className="font-mono text-[11px] text-[#475569]">
+                      {liveAnalysis.detectedContactsCount}{' '}
+                      {liveAnalysis.detectedContactsCount === 1
+                        ? 'contact'
+                        : 'contacts'}{' '}
+                      masked on send
+                    </span>
+                  )}
+                </div>
+
+                <textarea
+                  id="client-request-textarea"
+                  name="clientRequest"
+                  aria-label="Client's original message"
+                  rows={6}
+                  value={value}
+                  onChange={(e) => handleTextChange(e.target.value)}
+                  placeholder={BAKERY_EXAMPLE_REQUEST}
+                  disabled={isLoading}
+                  aria-invalid={Boolean(activeError)}
+                  aria-describedby="request-privacy-notice request-error-message"
+                  className="w-full resize-y rounded-md border border-[#cbd5e1] bg-[#f9f8f4] px-3.5 py-3 text-base leading-relaxed text-[#0b132b] placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-65"
+                />
+              </div>
+
+              {/* LIVE MARKUP card */}
+              <div className="rounded-lg border border-[#cbd5e1] bg-white p-4 shadow-xs sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#0b132b]">
+                    LIVE MARKUP
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#475569]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs border border-[#0f766e] bg-[#ccfbf1]" />
+                      Heard
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs border border-[#b45309] bg-[#fef3c7]" />
+                      Vague
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs border border-slate-400 bg-[#e2e8f0]" />
+                      Contacts
+                    </span>
+                  </div>
+                </div>
+
+                {isEmpty ? (
+                  <p className="text-sm italic text-[#475569]">
+                    Type or paste a client request above to see live keyword
+                    highlights and masked contact tokens.
+                  </p>
+                ) : (
+                  <p
+                    data-testid="live-markup-preview"
+                    className="whitespace-pre-wrap text-sm leading-7 text-[#0b132b] sm:text-base"
+                  >
+                    {liveAnalysis.segments.map((seg, idx) => {
+                      if (seg.kind === 'heard') {
+                        return (
+                          <mark
+                            key={idx}
+                            className="rounded-xs bg-[#ccfbf1] px-1 py-0.5 text-[#0b132b] underline decoration-[#0f766e] decoration-2 underline-offset-4"
+                          >
+                            {seg.text}
+                          </mark>
+                        );
+                      }
+                      if (seg.kind === 'vague') {
+                        return (
+                          <mark
+                            key={idx}
+                            className="rounded-xs bg-[#fef3c7] px-1 py-0.5 text-[#0b132b] underline decoration-[#b45309] decoration-2 underline-offset-4"
+                          >
+                            {seg.text}
+                          </mark>
+                        );
+                      }
+                      if (seg.kind === 'contact') {
+                        return (
+                          <span
+                            key={idx}
+                            className="rounded-xs bg-[#e2e8f0] px-1.5 py-0.5 font-mono text-[0.85em] text-[#0b132b]"
+                          >
+                            {seg.text}
+                          </span>
+                        );
+                      }
+                      return <span key={idx}>{seg.text}</span>;
+                    })}
+                  </p>
+                )}
+              </div>
+
+              {/* Error banner */}
+              {activeError && (
+                <div
+                  id="request-error-message"
+                  role="alert"
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-rose-700"
+                      aria-hidden="true"
+                    />
+                    <span>{activeError}</span>
+                  </div>
+                  {apiError && !isLoading && (
+                    <div className="flex shrink-0 items-center gap-3">
+                      {onContinueManually && !isEmpty && (
+                        <button
+                          type="button"
+                          onClick={onContinueManually}
+                          className="min-h-[36px] font-mono text-xs font-medium text-rose-900 underline underline-offset-4 hover:text-rose-950"
+                        >
+                          Continue manually
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onSubmit}
+                        className="min-h-[36px] font-mono text-xs font-medium text-rose-800 underline underline-offset-4 hover:text-rose-950"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Primary Analyze CTA */}
+              <button
+                type="submit"
+                disabled={isLoading || isEmpty}
+                aria-busy={isLoading}
+                className="group flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#0f766e] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#0d655e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b132b] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
               >
                 {isLoading ? (
                   <>
                     <Loader2
-                      className="h-4 w-4 animate-spin text-accent-mint"
+                      className="h-4 w-4 animate-spin text-[#5eead4]"
                       aria-hidden="true"
                     />
-                    Analysing request…
+                    <span>{submitLabel}</span>
                   </>
                 ) : (
                   <>
-                    Analyse Request
-                    <ArrowRight
-                      className="h-4 w-4 text-accent-mint transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                    <span>{submitLabel}</span>
+                    {!isEmpty && (
+                      <ArrowRight
+                        className="h-4 w-4 text-[#5eead4] transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    )}
                   </>
                 )}
               </button>
-            </div>
+
+              {/* Processing steps */}
+              <ol
+                aria-label="Analysis pipeline steps"
+                aria-live="polite"
+                className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+              >
+                {PROCESSING_STEPS.map((step) => {
+                  const done = isStepCompleted(step.id);
+                  const active =
+                    isLoading &&
+                    ((step.id === 'extracted' && analysisStep === 'masked') ||
+                      (step.id === 'verified' && analysisStep === 'extracted'));
+                  return (
+                    <li
+                      key={step.id}
+                      className={cn(
+                        'flex items-center gap-1.5 rounded-md border px-2.5 py-2 font-mono text-[11px] transition-colors',
+                        done
+                          ? 'border-[#0f766e] bg-[#ccfbf1]/50 text-[#0b132b]'
+                          : active
+                            ? 'border-[#0f766e]/60 bg-white text-[#0f766e]'
+                            : 'border-[#cbd5e1] bg-white/60 text-[#475569]',
+                      )}
+                    >
+                      <CheckCircle2
+                        className={cn(
+                          'h-3.5 w-3.5 shrink-0',
+                          done
+                            ? 'text-[#0f766e]'
+                            : active
+                              ? 'text-[#0f766e]/70'
+                              : 'text-slate-300',
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{step.label}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </form>
           </div>
-        </form>
+
+          {/* RIGHT COLUMN: Interactive Scope Iceberg */}
+          <div className="lg:col-span-5">
+            <ScopeIcebergPanel
+              topics={liveAnalysis.topics}
+              aboveWaterCount={liveAnalysis.aboveWaterCount}
+              selectedTopicIds={selectedTopicIds}
+              onToggleTopicQuestion={handleToggleTopicQuestion}
+            />
+          </div>
+        </div>
+
+        {/* Privacy notice */}
+        <p
+          id="request-privacy-notice"
+          className="border-t border-[#cbd5e1] pt-4 text-xs leading-relaxed text-[#475569]"
+        >
+          Live hints are keyword rules running in your browser. Nothing is
+          confirmed until the quote is checked and you approve it.
+        </p>
       </motion.section>
     </MotionConfig>
   );

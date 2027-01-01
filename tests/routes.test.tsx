@@ -31,7 +31,7 @@ describe('AppRoutes', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { name: "Let's make the scope clear." },
+        { name: 'What did the client actually say?' },
         { timeout: 5000 },
       ),
     ).toBeInTheDocument();

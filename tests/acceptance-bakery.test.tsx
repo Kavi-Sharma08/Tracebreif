@@ -64,7 +64,7 @@ describe('Phase 8 End-to-End Bakery Acceptance & Reliability', () => {
     fireEvent.change(screen.getByLabelText(/Client's original message/i), {
       target: { value: BAKERY_REQUEST },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Analyse Request/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze request/i }));
 
     // 2. Evidence Review loads with Confirmed, Unclear, and Missing
     expect(
@@ -179,7 +179,7 @@ describe('Phase 8 End-to-End Bakery Acceptance & Reliability', () => {
     fireEvent.change(screen.getByLabelText(/Client's original message/i), {
       target: { value: BAKERY_REQUEST },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Analyse Request/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze request/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(/Network error/i);

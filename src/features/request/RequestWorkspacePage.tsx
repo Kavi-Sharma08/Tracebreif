@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, FileCheck2, FileText, HelpCircle, LayoutDashboard, Link2, Shield } from 'lucide-react';
 import { maskContacts } from '../../lib/masking';
@@ -44,9 +44,25 @@ import {
   loadReviewProject,
   saveReviewProject,
 } from '../review/lib/persistence';
+import { readStorage, writeStorage } from '../../lib/storage';
 import { analyzeClientRequest } from './api';
-import { RequestInputPanel } from './RequestInputPanel';
+import {
+  BAKERY_EXAMPLE_REQUEST,
+  RequestInputPanel,
+  type AnalysisPipelineStep,
+} from './RequestInputPanel';
 import { validateRequestInput } from './validation';
+
+const DRAFT_STORAGE_KEY = 'tracebrief.request.draft.v1';
+
+function loadRequestDraft(): string | null {
+  const raw = readStorage<unknown>(DRAFT_STORAGE_KEY, null);
+  return typeof raw === 'string' ? raw : null;
+}
+
+function saveRequestDraft(draft: string): void {
+  writeStorage(DRAFT_STORAGE_KEY, draft);
+}
 
 const ProjectBrief = lazy(() =>
   import('../brief/components/ProjectBrief').then((m) => ({
@@ -100,36 +116,40 @@ export function RequestWorkspacePage() {
   const [activeView, setActiveView] = useState<WorkspaceView>('review');
   const [focusedPointId, setFocusedPointId] = useState<string | null>(null);
   const [originalRequest, setOriginalRequest] = useState<string>(
-    () => loadReviewProject()?.request ?? '',
+    () =>
+      loadReviewProject()?.request ??
+      loadRequestDraft() ??
+      BAKERY_EXAMPLE_REQUEST,
   );
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [analysisStep, setAnalysisStep] =
+    useState<AnalysisPipelineStep>('idle');
   const abortControllerRef = useRef<AbortController | null>(null);
-
-  const detectedContactsCount = useMemo(() => {
-    if (!originalRequest) {
-      return 0;
-    }
-    return maskContacts(originalRequest).maskedCount;
-  }, [originalRequest]);
 
   const handleChange = (nextValue: string) => {
     setOriginalRequest(nextValue);
+    saveRequestDraft(nextValue);
     if (validationError) {
       setValidationError(null);
     }
     if (apiError) {
       setApiError(null);
     }
+    if (analysisStep !== 'idle') {
+      setAnalysisStep('idle');
+    }
   };
 
   const handleClear = () => {
     abortControllerRef.current?.abort();
     setOriginalRequest('');
+    saveRequestDraft('');
     setValidationError(null);
     setApiError(null);
+    setAnalysisStep('idle');
     setReviewProject(null);
     setBriefData(null);
     setQuestionsData(null);
@@ -156,6 +176,8 @@ export function RequestWorkspacePage() {
     setValidationError(null);
     setApiError(null);
     setIsLoading(true);
+    maskContacts(originalRequest);
+    setAnalysisStep('masked');
 
     abortControllerRef.current?.abort();
     const controller = new AbortController();
@@ -167,12 +189,14 @@ export function RequestWorkspacePage() {
       return;
     }
 
-    setIsLoading(false);
-
     if (!result.ok) {
+      setIsLoading(false);
+      setAnalysisStep('idle');
       setApiError(result.error);
       return;
     }
+
+    setAnalysisStep('extracted');
 
     const persistSafe = (ok: boolean) => {
       if (!ok) {
@@ -189,6 +213,8 @@ export function RequestWorkspacePage() {
       result.projectType,
       result.candidates,
     );
+    setAnalysisStep('verified');
+    setIsLoading(false);
     persistSafe(saveReviewProject(project));
     clearProjectBrief();
     clearQuestionsWorkspace();
@@ -360,17 +386,17 @@ export function RequestWorkspacePage() {
   };
 
   return (
-    <div className="min-h-dvh bg-surface text-ink">
-      <header className="border-b border-border bg-midnight text-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+    <div className="min-h-dvh bg-[#f9f8f4] text-[#0b132b]">
+      <header className="border-b border-[#cbd5e1] bg-[#0b132b] text-[#f9f8f4]">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-surface transition-colors hover:text-accent-mint focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-mint"
+              className="inline-flex items-center gap-2 text-surface transition-colors hover:text-[#5eead4] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5eead4]"
             >
               <span
                 aria-hidden="true"
-                className="grid h-6 w-6 place-items-center rounded border border-accent-mint/40 bg-navy font-mono text-[11px] font-medium text-accent-mint"
+                className="grid h-6 w-6 place-items-center rounded border border-[#5eead4]/40 bg-navy font-mono text-[11px] font-medium text-[#5eead4]"
               >
                 TB
               </span>
@@ -381,9 +407,9 @@ export function RequestWorkspacePage() {
             <span aria-hidden="true" className="text-white/25">
               /
             </span>
-            <span className="font-mono text-xs text-surface/75">
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#5eead4]">
               {!reviewProject
-                ? 'New scope analysis'
+                ? 'NEW SCOPE ANALYSIS · DRAFT'
                 : activeView === 'overview'
                   ? 'Overview'
                   : activeView === 'brief'
@@ -396,16 +422,11 @@ export function RequestWorkspacePage() {
                           ? 'Client Link'
                           : 'Evidence Review'}
             </span>
-            {!reviewProject && (
-              <span className="rounded border border-accent-mint/35 bg-navy px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent-mint">
-                Draft
-              </span>
-            )}
           </div>
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs text-surface/75 transition-colors hover:text-accent-mint"
+            className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-surface/80 transition-colors hover:text-[#5eead4]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to overview
@@ -498,7 +519,12 @@ export function RequestWorkspacePage() {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
+      <main
+        className={cn(
+          'mx-auto px-4 py-8 sm:px-6 sm:py-10',
+          !reviewProject ? 'max-w-[1200px]' : 'max-w-6xl',
+        )}
+      >
         {storageWarning && (
           <div
             role="status"
@@ -518,19 +544,17 @@ export function RequestWorkspacePage() {
           </div>
         )}
         {!reviewProject ? (
-          <div className="mx-auto max-w-4xl">
-            <RequestInputPanel
-              value={originalRequest}
-              onChange={handleChange}
-              onClear={handleClear}
-              onSubmit={handleSubmit}
-              onContinueManually={handleContinueManually}
-              isLoading={isLoading}
-              validationError={validationError}
-              apiError={apiError}
-              detectedContactsCount={detectedContactsCount}
-            />
-          </div>
+          <RequestInputPanel
+            value={originalRequest}
+            onChange={handleChange}
+            onClear={handleClear}
+            onSubmit={handleSubmit}
+            onContinueManually={handleContinueManually}
+            isLoading={isLoading}
+            analysisStep={analysisStep}
+            validationError={validationError}
+            apiError={apiError}
+          />
         ) : activeView === 'overview' ? (
           <Suspense fallback={<p className="font-mono text-xs text-ink-subtle">Loading overview…</p>}>
             <WorkspaceOverview
