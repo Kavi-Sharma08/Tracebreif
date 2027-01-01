@@ -106,9 +106,16 @@ export function RequestWorkspacePage() {
   const [reviewProject, setReviewProject] = useState<Project | null>(() =>
     loadReviewProject(),
   );
-  const [briefData, setBriefData] = useState<ProjectBriefData | null>(() =>
-    loadProjectBrief(),
-  );
+  const [briefData, setBriefData] = useState<ProjectBriefData | null>(() => {
+    const project = loadReviewProject();
+    const storedBrief = loadProjectBrief();
+    if (project && storedBrief && isBriefOutdated(storedBrief, project)) {
+      const synced = regenerateProjectBrief(storedBrief, project);
+      saveProjectBrief(synced);
+      return synced;
+    }
+    return storedBrief;
+  });
   const [questionsData, setQuestionsData] =
     useState<QuestionsWorkspaceData | null>(() => loadQuestionsWorkspace());
   const [answerLinkState, setAnswerLinkState] =
@@ -233,6 +240,11 @@ export function RequestWorkspacePage() {
         'Unable to save changes to browser storage. Your work remains active in memory for this session.',
       );
     }
+    if (briefData) {
+      const syncedBrief = regenerateProjectBrief(briefData, nextProject);
+      setBriefData(syncedBrief);
+      saveProjectBrief(syncedBrief);
+    }
   };
 
   const handleContinueManually = () => {
@@ -274,6 +286,10 @@ export function RequestWorkspacePage() {
       const generated = buildProjectBrief(reviewProject);
       saveProjectBrief(generated);
       setBriefData(generated);
+    } else if (isBriefOutdated(briefData, reviewProject)) {
+      const synced = regenerateProjectBrief(briefData, reviewProject);
+      saveProjectBrief(synced);
+      setBriefData(synced);
     }
     setActiveView('brief');
   };

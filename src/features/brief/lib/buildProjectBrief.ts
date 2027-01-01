@@ -21,7 +21,7 @@ function hasValidConfirmedEvidence(point: RequirementPoint): boolean {
   if (point.tags.includes('Excluded')) {
     return false;
   }
-  if (point.source !== 'request') {
+  if (point.source !== 'request' || point.isOverride) {
     return true;
   }
   return (

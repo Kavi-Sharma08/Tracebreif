@@ -152,16 +152,38 @@ describe('ProjectBrief workspace UI & persistence', () => {
     expect(copied).toContain('## Project Checklist');
   });
 
-  it('shows outdated notice when Phase 3 decisions change and regenerates safely', async () => {
-    seedReview();
+  it('automatically synchronizes Project Brief when Evidence Review decisions change and preserves manual edits', async () => {
+    const project = buildReviewProject(BAKERY_REQUEST, 'Bakery Website', [
+      {
+        type: 'deliverable',
+        decision: 'Website for the bakery',
+        quote: 'website for my bakery',
+      },
+      {
+        type: 'feature',
+        decision: 'Online cake ordering',
+        quote: 'order cakes online',
+      },
+      {
+        type: 'responsibility',
+        decision: 'Client will send photos',
+        quote: "I'll send the photos",
+      },
+      {
+        type: 'constraint',
+        decision: 'Modern design',
+        quote: 'modern',
+      },
+    ]);
+    saveReviewProject(project);
 
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <RequestWorkspacePage />
       </MemoryRouter>,
     );
 
-    // Generate brief first
+    // 1. Open Project Brief: all 3 Confirmed types appear grouped (Deliverables, Features, Responsibilities)
     fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
     await screen.findByRole(
       'heading',
@@ -169,8 +191,31 @@ describe('ProjectBrief workspace UI & persistence', () => {
       { timeout: 5000 },
     );
 
-    // Go back to Evidence Review and Confirm "Modern design"
+    expect(screen.getByText('Deliverables')).toBeInTheDocument();
+    expect(screen.getByText('Features')).toBeInTheDocument();
+    expect(screen.getByText('Responsibilities')).toBeInTheDocument();
+    expect(screen.getByText('Website for the bakery')).toBeInTheDocument();
+    expect(screen.getByText('Online cake ordering')).toBeInTheDocument();
+    expect(screen.getByText('Client will send photos')).toBeInTheDocument();
+
+    // Add a custom brief item to verify manual edits survive auto-sync
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Add item/i })[0],
+    );
+    fireEvent.change(screen.getByLabelText('New item for Confirmed Scope'), {
+      target: { value: 'Custom deployment note' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByText('Custom deployment note')).toBeInTheDocument();
+
+    // 2. Return to Evidence Review:
+    //    - Confirm Unclear item ("Modern design")
+    //    - Move Confirmed item ("Online cake ordering") -> Unclear
+    //    - Dismiss Missing item ("Required pages")
+    //    - Add a new requirement ("SSL certificate included")
+    //    - Delete "Client will send photos"
     fireEvent.click(screen.getByRole('button', { name: /Evidence Review/i }));
+
     const modernCard = screen
       .getAllByText('Modern design')
       .map((el) => el.closest('article'))
@@ -179,13 +224,55 @@ describe('ProjectBrief workspace UI & persistence', () => {
       modernCard.querySelector('button') as HTMLButtonElement,
     );
 
-    // Return to Project Brief -> outdated notice appears
-    fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /Review decisions changed/i,
+    const orderingCard = screen
+      .getAllByText('Online cake ordering')
+      .map((el) => el.closest('article'))
+      .find(Boolean) as HTMLElement;
+    const unclearBtn = Array.from(orderingCard.querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('Unclear'),
+    ) as HTMLButtonElement;
+    fireEvent.click(unclearBtn);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Dismiss missing decision Required pages' }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Regenerate brief/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Add requirement/i }));
+    fireEvent.change(screen.getByLabelText('Decision'), {
+      target: { value: 'SSL certificate included' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save requirement/i }));
+
+    const photosCard = screen
+      .getAllByText('Client will send photos')
+      .map((el) => el.closest('article'))
+      .find(Boolean) as HTMLElement;
+    const removePhotosBtn = Array.from(
+      photosCard.querySelectorAll('button'),
+    ).find((b) => b.textContent?.includes('Remove')) as HTMLButtonElement;
+    fireEvent.click(removePhotosBtn);
+
+    // 3. Return to Project Brief -> updates automatically without clicking Regenerate
+    fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-  });
+    expect(screen.getByText('Modern design')).toBeInTheDocument();
+    expect(screen.getByText('SSL certificate included')).toBeInTheDocument();
+    expect(screen.getByText('Custom deployment note')).toBeInTheDocument();
+    expect(screen.queryByText('Client will send photos')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Clarify required pages/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Clarify "order cakes online": Online cake ordering/i),
+    ).toBeInTheDocument();
+
+    // 4. Refresh page and reopen Project Brief -> latest synchronized state persists
+    unmount();
+    render(
+      <MemoryRouter>
+        <RequestWorkspacePage />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Project Brief/i }));
+    expect(await screen.findByText('Modern design')).toBeInTheDocument();
+    expect(screen.getByText('SSL certificate included')).toBeInTheDocument();
+  }, 20000);
 });
