@@ -2,7 +2,7 @@ import {
   AnalyzeRequestSchema,
   GeminiExtractionSchema,
   type AnalyzeResponse,
-} from '../src/lib/schemas/analyze.ts';
+} from '../src/lib/schemas/analyze.js';
 
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
